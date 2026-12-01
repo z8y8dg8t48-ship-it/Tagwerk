@@ -1071,7 +1071,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
         <li><b>Fragen in Mitschriften</b>: Unter dem Text gibt es eine eigene Checkliste für Fragen und Klärungspunkte während der Besprechung (Enter fügt hinzu, Haken = geklärt, ⠿ zum Umsortieren). Sie wird mit der Mitschrift gespeichert und erscheint in Kopie und Word-Export</li>
         <li><b>Mitschriften-Journal</b>: Jede Eingabe in einer Mitschrift wird sofort dauerhaft im Gerät festgehalten (Zeile „Im Gerät gesichert …“ im Dialog). Beim Start und nach jedem Abgleich kommt zurück, was fehlt; stehen zwei Fassungen derselben Mitschrift gegeneinander, wird der fehlende Text als „andere Fassung“ angehängt statt verworfen. Verlauf und Wiederherstellung unter „Sicherungen“</li>
         <li><b>Abhaken</b>: Der Titel wird kurz handschriftlich durchgestrichen, dann wandert die Aufgabe unter „Erledigt“ (Rückgängig über die Meldung unten)</li>
-        <li><b>Nachfassen</b>: Jedes Projekt hat rechts neben der ersten Liste eine Liste „Nachfassen“ für Rückmeldungen, auf die du wartest oder die du einholen willst (Aufgabe → Haken „Nachfassen“; Datum optional). Am Tag stehen die Aufgaben so: Fristen, Priorisierte, geplante Aufgaben, Nachfassen, interne Aufgaben. Beim Start ist kein Projekt aufgeklappt</li>
+        <li><b>Nachfassen</b>: Jedes Projekt hat rechts neben der ersten Liste eine Liste „Nachfassen“ für Rückmeldungen, auf die du wartest oder die du einholen willst (Aufgabe → Haken „Nachfassen“; Datum optional). Am Tag stehen die Aufgaben so: Fristen, Priorisierte, geplante Aufgaben, Nachfassen, interne Aufgaben. Beim Start ist kein Projekt aufgeklappt; ein Klick auf den Projektreiter öffnet es, ein zweiter Klick schließt es wieder</li>
         <li><b>Neue Aufgabe (+)</b>: Der runde +-Button unten rechts öffnet die Seitenleiste mit allen Feldern (Titel, Projekt, Datum, Frist, Unteraufgaben, Notizen, Wiederholen). Wird der Titel leer gelassen, entsteht keine Aufgabe. Ein zweiter Klick auf dieselbe Aufgabe schließt ihre Seitenleiste wieder. Tagwerk merkt sich pro Gerät das zuletzt gewählte Projekt; auf dem Handy lässt sich endlos durch die Tage wischen</li>
         <li><b>E-Mail → Aufgaben</b>: Mail-Symbol oben links → Projekt wählen, E-Mail-Text einfügen. Tagwerk schlägt Fristen („bis zum …“), Geplantes, Aufgaben ohne Datum und Nachfassen als knappe Stichpunkte vor (Originalsatz als Notiz). Jede Zeile ist änderbar; Änderungen werden gelernt und fließen beim nächsten Mal ein (✦). Optional kann in den Einstellungen ein eigener KI-Schlüssel (Anthropic/OpenAI) hinterlegt werden – dann fasst ein Sprachmodell die Mail zusammen und nutzt deine Korrekturen als Beispiele</li>
         <li><b>Datensicherheit</b>: Tagwerk legt auf jedem Gerät automatisch Sicherungen an (Symbol oben links mit den zwei Pfeilen → „Sicherungen / Wiederherstellung“). Fehlt etwas, zeigt die Liste „Fehlt jetzt: …“, ein Klick holt es zurück, ohne Vorhandenes zu überschreiben. Auch eine alte Datei (z. B. frühere OneDrive-Version von tagwerk.json) lässt sich so einlesen. Nicht gespeicherte Mitschriften kommen nach einem Neustart als Entwurf zurück</li>
@@ -3448,7 +3448,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     openDrawers().forEach(saveDrawer);
   });
 
-  const BUILD = '2026-11-27 · Arbeitswoche einstellbar (Mo–Do, Mo–Sa …)';
+  const BUILD = '2026-12-01 · Projektreiter öffnen und schließen';
   $('#build-info').textContent = 'Stand: ' + BUILD;
 
   // ---------- Dialog: Projekt abfragen (Aufgaben, die außerhalb eines Projekts entstehen) ----------
@@ -4623,7 +4623,11 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       const active = !ui.showDone && !ui.showArchive && !ui.showTrash && !ui.showOverview && p.id === curProject().id;
       const count = L.openCountForProject(state, p.id);
       const el = h('div', { class: 'ptab proj' + (p.internal ? ' internal' : ''), 'aria-current': active ? 'page' : null, title: p.internal ? 'Internes Projekt' : null },
-        h('button', { type: 'button', class: 'tabmain', onclick: () => { ui.projectId = p.id; ui.showDone = false; ui.showArchive = false; ui.showTrash = false; ui.showOverview = false; ui.page = 0; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } }, p.name, ' ', h('span', { class: 'count' }, count)));
+        h('button', { type: 'button', class: 'tabmain', onclick: () => {
+          // Klick auf das bereits geöffnete Projekt klappt es wieder zu, sonst wird es geöffnet
+          if (active && ui.mode === 'open') { ui.mode = 'closed'; ui.reorder = false; render(); return; }
+          ui.projectId = p.id; ui.showDone = false; ui.showArchive = false; ui.showTrash = false; ui.showOverview = false; ui.page = 0; ui.reorder = false; ui.mode = 'open'; render();
+        } }, p.name, ' ', h('span', { class: 'count' }, count)));
       el.style.setProperty('--pc', p.color || '#8f8f8f');
       // Reiter per Ziehen umsortieren
       el.setAttribute('draggable', 'true');
@@ -4670,7 +4674,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       return el;
     });
     const doneTab = h('div', { class: 'ptab donetab', 'aria-current': ui.showDone ? 'page' : null },
-      h('button', { type: 'button', class: 'tabmain', onclick: () => { ui.showDone = true; ui.showArchive = false; ui.showTrash = false; ui.showOverview = false; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } },
+      h('button', { type: 'button', class: 'tabmain', onclick: () => { if (ui.showDone && ui.mode === 'open') { ui.mode = 'closed'; render(); return; } ui.showDone = true; ui.showArchive = false; ui.showTrash = false; ui.showOverview = false; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } },
         'Erledigt ', h('span', { class: 'count' }, state.todos.filter((t) => t.done).length)));
     const plus = h('div', { class: 'ptab' }, h('button', { type: 'button', class: 'tabmain', title: 'Neues Projekt', 'aria-label': 'Neues Projekt', onclick: () => openProjectDialog(null) }, '+'));
     // Auf „+“ ablegen = ans Ende verschieben
@@ -4687,7 +4691,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     });
     tabs.push(plus);
     const ovTab = h('div', { class: 'ptab archtab ovtab', 'aria-current': ui.showOverview ? 'page' : null },
-      h('button', { type: 'button', class: 'tabmain', title: 'Sachstände aller Projekte', onclick: () => { ui.showOverview = true; ui.showArchive = false; ui.showTrash = false; ui.showDone = false; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } }, 'Übersicht'));
+      h('button', { type: 'button', class: 'tabmain', title: 'Sachstände aller Projekte', onclick: () => { if (ui.showOverview && ui.mode === 'open') { ui.mode = 'closed'; render(); return; } ui.showOverview = true; ui.showArchive = false; ui.showTrash = false; ui.showDone = false; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } }, 'Übersicht'));
     const archTab = h('div', { class: 'ptab archtab', 'aria-current': ui.showArchive ? 'page' : null },
       h('button', { type: 'button', class: 'tabmain', title: 'Archivierte Projekte durchsuchen', onclick: () => { ui.showArchive = true; ui.showDone = false; ui.showTrash = false; ui.showOverview = false; ui.reorder = false; ui.archiveProject = null; ui.focus = 'archsearch'; if (ui.mode === 'closed') ui.mode = 'open'; render(); } },
         'Archiv ', h('span', { class: 'count' }, state.projects.filter((p) => p.archived && !p.trashed).length)));
