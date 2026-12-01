@@ -798,6 +798,11 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
 .wdrow .wd { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; cursor: pointer; }
 .wdrow .wd:has(input:checked) { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .wdrow .wd.we { opacity: .8; }
+
+/* Alle Mitschriften als Word */
+.minall { margin-left: auto; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; font-size: 11px; padding: 2px 8px 2px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+.minall svg { width: 12px; height: 12px; }
+.minall:hover { color: var(--accent); border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -1068,6 +1073,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
         <li>Unteraufgaben im Detailfenster per Griff <b>⠿</b> umsortieren; Projekte brauchen ein <b>Kürzel</b> (max. 10 Zeichen)</li>
         <li><b>Mitschriften</b>: je Projekt eine Spalte für Besprechungen mit Datum, Start, Ende, Teilnehmern und formatiertem Text (Überschriften, Listen, fett, kursiv); Strg+B / Strg+I funktionieren auch</li>
         <li><b>Aufgaben aus Mitschriften</b>: Text oder Zeilen markieren und auf „→ Aufgabe“ klicken (oder Strg+Umschalt+A); ohne Markierung wird die aktuelle Zeile genommen. Der Text bleibt, die Zeile bekommt eine Marke ⟦T:…⟧ und erscheint in „Lesen“ als anklickbares „→ Aufgabe“ bzw. „✓ Aufgabe“. Teilnehmer lassen sich am Griff per Drag &amp; Drop sortieren; die Reihenfolge gilt auch in „Lesen“</li>
+        <li><b>Alle Mitschriften als Word</b>: Der Knopf „Word“ in der Spalte Mitschriften erzeugt eine Word-Datei mit allen Besprechungsprotokollen des Projekts – Titelseite mit Inhalt, je Mitschrift ein Abschnitt auf neuer Seite, chronologisch</li>
         <li><b>Fragen in Mitschriften</b>: Unter dem Text gibt es eine eigene Checkliste für Fragen und Klärungspunkte während der Besprechung (Enter fügt hinzu, Haken = geklärt, ⠿ zum Umsortieren). Sie wird mit der Mitschrift gespeichert und erscheint in Kopie und Word-Export</li>
         <li><b>Mitschriften-Journal</b>: Jede Eingabe in einer Mitschrift wird sofort dauerhaft im Gerät festgehalten (Zeile „Im Gerät gesichert …“ im Dialog). Beim Start und nach jedem Abgleich kommt zurück, was fehlt; stehen zwei Fassungen derselben Mitschrift gegeneinander, wird der fehlende Text als „andere Fassung“ angehängt statt verworfen. Verlauf und Wiederherstellung unter „Sicherungen“</li>
         <li><b>Abhaken</b>: Der Titel wird kurz handschriftlich durchgestrichen, dann wandert die Aufgabe unter „Erledigt“ (Rückgängig über die Meldung unten)</li>
@@ -2576,17 +2582,13 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       + '<w:tblGrid><w:gridCol w:w="' + w1 + '"/><w:gridCol w:w="' + w2 + '"/></w:tblGrid>' + head + rows + '</w:tbl>';
   }
 
-  /**
-   * @param {{title:string, project?:string, dateText?:string, timeText?:string, participants?:{name:string,org:string}[], body?:string}} m
-   * @returns {Uint8Array} Inhalt der .docx-Datei
-   */
-  function build(m) {
-    const rels = [];
-    const nums = []; // Start der nummerierten Listen (je Liste eine eigene Nummerierung)
+  /** Absätze einer Mitschrift (Kopf, Teilnehmer, Text). `rels`/`nums` werden dokumentweit gesammelt. */
+  function minuteParts(m, rels, nums, opts) {
     const out = [];
-    out.push(para(runXml(m.title || 'Besprechung'), '<w:pStyle w:val="Title"/>'));
+    const o = opts || {};
+    out.push(para(runXml(m.title || 'Besprechung'), '<w:pStyle w:val="' + (o.asSection ? 'Heading1' : 'Title') + '"/>' + (o.pageBreak ? '<w:pageBreakBefore/>' : '')));
     const info = (label, value) => para(runXml(label, '<w:b/>') + '<w:r><w:tab/></w:r>' + runXml(value), '<w:tabs><w:tab w:val="left" w:pos="1700"/></w:tabs><w:spacing w:after="40"/>');
-    if (m.project) out.push(info('Projekt', m.project));
+    if (m.project && !o.asSection) out.push(info('Projekt', m.project));
     if (m.dateText) out.push(info('Datum', m.dateText));
     if (m.timeText) out.push(info('Zeit', m.timeText));
     const people = (m.participants || []).filter((p) => p && p.name);
@@ -2597,7 +2599,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     out.push(para('', '<w:spacing w:after="120"/>'));
 
     for (const b of L.parseBlocks(m.body || '')) {
-      if (b.t === 'h') out.push(para(inline(b.text, rels), '<w:pStyle w:val="Heading' + b.level + '"/>'));
+      if (b.t === 'h') out.push(para(inline(b.text, rels), '<w:pStyle w:val="Heading' + Math.min(3, b.level + (o.asSection ? 1 : 0)) + '"/>'));
       else if (b.t === 'hr') out.push(para('', '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="A6A6A6"/></w:pBdr><w:spacing w:after="160"/>'));
       else if (b.t === 'p') out.push(para(inline(b.text, rels)));
       else {
@@ -2614,6 +2616,36 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
         if (task) out.push('');
       }
     }
+    return out;
+  }
+
+  /**
+   * Eine Mitschrift als Word-Datei.
+   * @param {{title:string, project?:string, dateText?:string, timeText?:string, participants?:{name:string,org:string}[], body?:string}} m
+   * @returns {Uint8Array} Inhalt der .docx-Datei
+   */
+  function build(m) {
+    return buildMany({ items: [m] });
+  }
+  /**
+   * Mehrere Mitschriften in einer Word-Datei: Titelseite mit Projekt und Inhaltsliste, dann je Mitschrift ein Abschnitt
+   * (Überschrift 1, neue Seite). Ein einzelnes Element ohne `title` der Sammlung ergibt das gewohnte Einzeldokument.
+   * @param {{title?:string, project?:string, intro?:string, items:object[]}} doc
+   */
+  function buildMany(doc) {
+    const rels = [];
+    const nums = []; // Start der nummerierten Listen (je Liste eine eigene Nummerierung)
+    let out = [];
+    const items = doc.items || [];
+    const collection = items.length > 1 || !!doc.title;
+    if (collection) {
+      out.push(para(runXml(doc.title || 'Besprechungsprotokolle'), '<w:pStyle w:val="Title"/>'));
+      if (doc.project) out.push(para(runXml('Projekt', '<w:b/>') + '<w:r><w:tab/></w:r>' + runXml(doc.project), '<w:tabs><w:tab w:val="left" w:pos="1700"/></w:tabs><w:spacing w:after="40"/>'));
+      if (doc.intro) out.push(para(runXml(doc.intro), '<w:spacing w:after="160"/>'));
+      out.push(para(runXml('Inhalt', '<w:b/>'), '<w:keepNext/><w:spacing w:before="200" w:after="80"/>'));
+      items.forEach((m, i) => out.push(para(runXml((i + 1) + '.') + '<w:r><w:tab/></w:r>' + runXml((m.dateText ? m.dateText + ' – ' : '') + (m.title || 'Besprechung')), '<w:tabs><w:tab w:val="left" w:pos="600"/></w:tabs><w:spacing w:after="40"/><w:ind w:left="600" w:hanging="600"/>')));
+    }
+    items.forEach((m, i) => { out = out.concat(minuteParts(m, rels, nums, { asSection: collection, pageBreak: collection })); });
     const sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
     const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
     const document = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + '><w:body>' + out.join('') + sect + '</w:body></w:document>';
@@ -2659,7 +2691,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     ]);
   }
 
-  return { build, zip, crc32 };
+  return { build, buildMany, zip, crc32 };
 });
 
 </script>
@@ -3448,7 +3480,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     openDrawers().forEach(saveDrawer);
   });
 
-  const BUILD = '2026-12-01 · Projektreiter öffnen und schließen';
+  const BUILD = '2026-12-01 · Alle Mitschriften eines Projekts als Word-Datei';
   $('#build-info').textContent = 'Stand: ' + BUILD;
 
   // ---------- Dialog: Projekt abfragen (Aufgaben, die außerhalb eines Projekts entstehen) ----------
@@ -4475,7 +4507,8 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       return li;
     }));
     return h('section', { class: 'list-col minutes-col' },
-      h('div', { class: 'list-head' }, h('h3', { class: 'minutes-title', title: 'Mitschriften von Besprechungen' }, 'Mitschriften')),
+      h('div', { class: 'list-head' }, h('h3', { class: 'minutes-title', title: 'Mitschriften von Besprechungen' }, 'Mitschriften'),
+        list.length ? h('button', { type: 'button', class: 'minall', title: 'Alle Mitschriften dieses Projekts als eine Word-Datei', 'aria-label': 'Alle Mitschriften als Word-Datei', onclick: () => exportAllMinutes(p) }, icon('download'), ' Word') : null),
       h('button', { type: 'button', class: 'newmin', onclick: () => openMinute(null) }, '+ Neue Mitschrift'),
       list.length ? items : h('p', { class: 'mhint' }, 'Hier stehen Protokolle und Notizen aus Besprechungen mit Datum, Zeit und Teilnehmern.'),
       h('div', { class: 'fill' }));
@@ -5060,6 +5093,42 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     try { await navigator.clipboard.writeText(text); toast('Mitschrift kopiert.'); } catch (err) { toast('Kopieren war nicht möglich.'); }
   });
 
+  /** Eine Mitschrift in das Format des Word-Exports bringen. */
+  function minuteDoc(m) {
+    return {
+      title: (m.title || '').trim() || 'Besprechung',
+      project: (projectById(m.projectId) || curProject()).name,
+      dateText: m.date ? new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(L.parseISO(m.date)) : '',
+      timeText: timeSpan(m) ? timeSpan(m) + ' Uhr' : '',
+      participants: m.participants || [],
+      body: L.stripTaskMarks(m.body || '') + (m.questions && m.questions.length ? '\n\n## Fragen\n' + m.questions.map((x) => (x.done ? '☑ ' : '☐ ') + x.text).join('\n') : ''),
+    };
+  }
+  function downloadDocx(bytes, name) {
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const safeName = (t) => t.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  /** Alle Mitschriften eines Projekts chronologisch in einer Word-Datei. */
+  window.exportAllMinutes = function exportAllMinutes(p) {
+    if (!window.Docx) { toast('Der Word-Export ist hier nicht verfügbar.'); return; }
+    const list = L.minutesOf(state, p.id).slice().sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
+    if (!list.length) { toast('Keine Mitschriften in diesem Projekt.'); return; }
+    const fmtD = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const first = fmtD.format(L.parseISO(list[0].date)), last = fmtD.format(L.parseISO(list[list.length - 1].date));
+    const bytes = window.Docx.buildMany({
+      title: 'Besprechungsprotokolle',
+      project: p.name,
+      intro: list.length + ' Mitschrift' + (list.length === 1 ? '' : 'en') + (list.length > 1 ? ' vom ' + first + ' bis ' + last : ' vom ' + first) + ', Stand ' + fmtD.format(new Date()) + '.',
+      items: list.map(minuteDoc),
+    });
+    downloadDocx(bytes, 'Besprechungsprotokolle ' + (safeName(p.name) || 'Projekt') + ' ' + today + '.docx');
+    toast('Word-Datei mit ' + list.length + ' Mitschrift' + (list.length === 1 ? '' : 'en') + ' erstellt.');
+  };
   q('#min-word').addEventListener('click', () => {
     if (!window.Docx) { toast('Der Word-Export ist hier nicht verfügbar.'); return; }
     const date = q('#min-date').value;
