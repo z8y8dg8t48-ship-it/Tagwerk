@@ -800,9 +800,40 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
 .wdrow .wd.we { opacity: .8; }
 
 /* Alle Mitschriften als Word */
-.minall { margin-left: auto; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; font-size: 11px; padding: 2px 8px 2px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
-.minall svg { width: 12px; height: 12px; }
+.minutes-col .list-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.minall { border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; font-size: 11px; padding: 2px 8px 2px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+.minall svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .minall:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Urlaub */
+.day.vacation { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--accent) 7%, transparent) 9px 11px); }
+.day.vacation .col-name { color: var(--muted); }
+.vac-tag { display: inline-block; margin-top: 4px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 9px; cursor: pointer; letter-spacing: .02em; }
+.mcell.vacation { background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--accent) 9%, transparent) 7px 9px); }
+.mvac { display: block; font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vnew { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; align-items: end; }
+.vnew .vnote { grid-column: 1 / -1; }
+.vnew #vac-add { grid-column: 1 / -1; justify-self: start; }
+.vlist { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.vrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; align-items: center; }
+.vrow.past { opacity: .55; }
+.vrow.focus { border-color: var(--accent); }
+.vrow .vdates { display: flex; gap: 6px; align-items: center; grid-column: 1 / -1; }
+.vrow .vdates input { flex: 1; min-width: 0; }
+.vrow .vmeta { font-size: 11px; color: var(--muted); }
+.vrow .del { grid-row: 2; grid-column: 2; background: none; border: 0; font-size: 18px; color: var(--muted); cursor: pointer; }
+@media (max-width: 700px) { .mvac { display: none; } }
+
+/* Mini-Ansicht „Heute“ */
+body.mini #app { display: block; height: 100dvh; overflow: auto; }
+body.mini .fab { display: none; }
+.mini-day { padding: 8px 14px 24px; min-height: 100%; box-sizing: border-box; }
+.mini-head { display: flex; align-items: center; gap: 10px; padding: 6px 0 10px; border-bottom: 2px solid var(--accent); margin-bottom: 4px; position: sticky; top: 0; background: var(--bg); z-index: 3; }
+.mini-head > div { flex: 1; min-width: 0; }
+.mini-head .col-name { margin: 0; font-size: 26px; line-height: 28px; }
+.mini-count { min-width: 26px; height: 26px; border-radius: 13px; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+.mini-head .ibtn { font-size: 18px; }
+.mini-vac { margin: 6px 0; color: var(--accent); font-weight: 700; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -967,6 +998,10 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
         <div id="accent-colors" class="swatches"></div>
       </fieldset>
       <fieldset>
+        <legend>Urlaub</legend>
+        <button type="button" id="pref-vacations">Urlaub eintragen / verwalten …</button>
+      </fieldset>
+      <fieldset>
         <legend>Arbeitswoche</legend>
         <div id="pref-workdays" class="wdrow"></div>
         <p class="hint">Nur diese Wochentage erscheinen in der Tagesansicht („4 Tage“ / „5 Tage“). Offene Aufgaben springen von dort aus über freie Tage hinweg auf den nächsten Arbeitstag (z. B. Donnerstag → Montag). Gilt für dieses Gerät.</p>
@@ -1034,6 +1069,24 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       </div>
     </form>
   </dialog>
+  <dialog id="vac-dialog" class="drawer">
+    <form method="dialog">
+      <h2>Urlaub</h2>
+      <p class="hint">Urlaubstage werden im Kalender markiert und sind blockiert: offene Aufgaben rutschen über sie hinweg auf den ersten Arbeitstag danach. Geplante Aufgaben im Zeitraum werden beim Eintragen dorthin verschoben; Fristen bleiben, wo sie sind, und werden gemeldet.</p>
+      <div class="vnew">
+        <label>Von <input id="vac-from" type="date"></label>
+        <label>Bis <input id="vac-to" type="date"></label>
+        <label class="vnote">Bezeichnung <input id="vac-note" type="text" maxlength="80" placeholder="Urlaub"></label>
+        <button type="button" id="vac-add" class="primary">Eintragen</button>
+      </div>
+      <p id="vac-empty" class="hint">Noch kein Urlaub eingetragen.</p>
+      <ul id="vac-list" class="vlist"></ul>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="submit" class="primary">Fertig</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="backup-dialog" class="drawer">
     <form method="dialog" id="backup-form">
       <h2>Sicherungen</h2>
@@ -1073,6 +1126,8 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
         <li>Unteraufgaben im Detailfenster per Griff <b>⠿</b> umsortieren; Projekte brauchen ein <b>Kürzel</b> (max. 10 Zeichen)</li>
         <li><b>Mitschriften</b>: je Projekt eine Spalte für Besprechungen mit Datum, Start, Ende, Teilnehmern und formatiertem Text (Überschriften, Listen, fett, kursiv); Strg+B / Strg+I funktionieren auch</li>
         <li><b>Aufgaben aus Mitschriften</b>: Text oder Zeilen markieren und auf „→ Aufgabe“ klicken (oder Strg+Umschalt+A); ohne Markierung wird die aktuelle Zeile genommen. Der Text bleibt, die Zeile bekommt eine Marke ⟦T:…⟧ und erscheint in „Lesen“ als anklickbares „→ Aufgabe“ bzw. „✓ Aufgabe“. Teilnehmer lassen sich am Griff per Drag &amp; Drop sortieren; die Reihenfolge gilt auch in „Lesen“</li>
+        <li><b>Mini-Ansicht „Heute“</b>: Das Fenster-Symbol oben links öffnet ein kleines eigenes Fenster nur mit den Aufgaben von heute (abhaken, anlegen, umsortieren). Es bleibt mit der Vollansicht synchron; ⤢ führt zurück. Am Handy oder bei Popup-Sperre schaltet das aktuelle Fenster um. Lesezeichen/Verknüpfung: Adresse mit <code>#mini</code> am Ende</li>
+        <li><b>Urlaub</b>: Einstellungen → „Urlaub eintragen“ (Von/Bis/Bezeichnung). Die Tage werden in Woche und Monat schraffiert mit ☀ markiert und sind blockiert – offene Aufgaben springen auf den ersten Arbeitstag danach. Klick auf die ☀-Marke öffnet die Liste</li>
         <li><b>Alle Mitschriften als Word</b>: Der Knopf „Word“ in der Spalte Mitschriften erzeugt eine Word-Datei mit allen Besprechungsprotokollen des Projekts – Titelseite mit Inhalt, je Mitschrift ein Abschnitt auf neuer Seite, chronologisch</li>
         <li><b>Fragen in Mitschriften</b>: Unter dem Text gibt es eine eigene Checkliste für Fragen und Klärungspunkte während der Besprechung (Enter fügt hinzu, Haken = geklärt, ⠿ zum Umsortieren). Sie wird mit der Mitschrift gespeichert und erscheint in Kopie und Word-Export</li>
         <li><b>Mitschriften-Journal</b>: Jede Eingabe in einer Mitschrift wird sofort dauerhaft im Gerät festgehalten (Zeile „Im Gerät gesichert …“ im Dialog). Beim Start und nach jedem Abgleich kommt zurück, was fehlt; stehen zwei Fassungen derselben Mitschrift gegeneinander, wird der fehlende Text als „andere Fassung“ angehängt statt verworfen. Verlauf und Wiederherstellung unter „Sicherungen“</li>
@@ -1172,6 +1227,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       todos: [],
       recurs: [],
       minutes: [], // Mitschriften von Besprechungen
+      vacations: [], // Urlaub/Abwesenheit: [{id, from, to, note}] – Tage sind blockiert und markiert
       learn: [], // Lernbeispiele (E-Mail → Aufgaben): bestätigte Zeilen samt Korrekturen
       deleted: {}, // Löschvermerke für den Abgleich: { id: Zeitpunkt }
       sync: { hashes: {}, etag: null, fp: null, last: null }, // nur lokal
@@ -1291,6 +1347,18 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
   function workdayFrom(iso) { let d = iso; while (isWeekend(d)) d = addDays(d, 1); return d; }
   /** Einen Arbeitstag vor (dir = 1) oder zurück (dir = -1). */
   function stepWorkday(iso, dir) { let d = addDays(iso, dir); while (isWeekend(d)) d = addDays(d, dir); return d; }
+  const isISO = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(parseISO(v).getTime());
+  // ---------- Urlaub ----------
+  /** Urlaubseintrag für einen Tag (oder null). */
+  function vacationOn(state, iso) {
+    return (state.vacations || []).find((v) => v.from <= iso && iso <= v.to) || null;
+  }
+  /** Nächster Tag ab iso, der Arbeitstag und kein Urlaub ist (iso selbst, wenn passend). */
+  function availableFrom(state, iso) {
+    let d = workdayFrom(iso);
+    for (let i = 0; i < 800 && vacationOn(state, d); i++) d = workdayFrom(addDays(d, 1));
+    return d;
+  }
   /** Sichtbare Tage ab base: work = eine Arbeitswoche (freie Tage ausgeblendet), full = 7 Tage. Der erste Tag steht vorn. */
   function daysForSpan(baseISO, span) {
     if (span !== 'work') return visibleDays(baseISO, 7);
@@ -1338,6 +1406,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     todo: ['id', 'text', 'date', 'listId', 'projectId', 'done', 'order', 'origDate', 'doneAt', 'recurId', 'prio', 'updatedAt', 'notes', 'subtasks'],
     recur: ['id', 'text', 'projectId', 'freq', 'interval', 'start', 'through', 'until', 'prio', 'updatedAt', 'notes', 'subtasks'],
     minute: ['id', 'projectId', 'title', 'date', 'start', 'end', 'participants', 'body', 'questions', 'updatedAt'],
+    vacation: ['id', 'from', 'to', 'note', 'updatedAt'],
     learn: ['id', 'kind', 'src', 'f', 'k', 'inc', 'date', 'text', 'sug', 'pre', 'sk', 'updatedAt'],
   };
   function carryExtra(src, dst, known) {
@@ -1474,6 +1543,15 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
         s.minutes.push(min);
       }
     }
+    if (Array.isArray(raw.vacations)) {
+      for (const v of raw.vacations) {
+        if (!v || typeof v.id !== 'string' || !isISO(v.from) || !isISO(v.to)) continue;
+        const it = { id: v.id, from: v.from <= v.to ? v.from : v.to, to: v.from <= v.to ? v.to : v.from, note: typeof v.note === 'string' ? v.note.slice(0, 80) : '' };
+        if (Number.isFinite(v.updatedAt)) it.updatedAt = v.updatedAt;
+        carryExtra(v, it, KNOWN.vacation);
+        s.vacations.push(it);
+      }
+    }
     if (Array.isArray(raw.learn)) {
       for (const e of raw.learn) {
         if (!e || typeof e.id !== 'string' || typeof e.src !== 'string') continue;
@@ -1504,7 +1582,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
 
   // ---------- Abgleich zwischen Geräten ----------
   const APP = 20261107; // Stand des Programms; wandert in die Abgleich-Datei, damit veraltete Geräte sich erneuern
-  const COLS = ['projects', 'lists', 'todos', 'recurs', 'minutes', 'learn'];
+  const COLS = ['projects', 'lists', 'todos', 'recurs', 'minutes', 'learn', 'vacations'];
   const TOMBSTONE_DAYS = 90;
   function stable(v) {
     if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
@@ -1595,7 +1673,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     const have = new Set();
     for (const col of COLS) for (const it of cur[col] || []) have.add(it.id);
     // Projekte zuerst, damit Mitschriften und Aufgaben einen Platz haben
-    for (const col of ['projects', 'lists', 'recurs', 'todos', 'minutes', 'learn']) {
+    for (const col of ['projects', 'lists', 'recurs', 'todos', 'minutes', 'learn', 'vacations']) {
       out[col] = 0;
       for (const it of old[col] || []) {
         if (have.has(it.id)) continue;
@@ -1669,7 +1747,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
   }
   /** Der Inhalt, der in die Datei im Netz geschrieben wird (ohne lokalen Sync-Stand und ohne gerätespezifische Einstellungen). */
   function uploadText(state) {
-    const o = { version: 2, app: APP, projects: state.projects, lists: state.lists, todos: state.todos, recurs: state.recurs, minutes: state.minutes, learn: state.learn || [], deleted: state.deleted };
+    const o = { version: 2, app: APP, projects: state.projects, lists: state.lists, todos: state.todos, recurs: state.recurs, minutes: state.minutes, learn: state.learn || [], vacations: state.vacations || [], deleted: state.deleted };
     return JSON.stringify(o);
   }
 
@@ -1907,12 +1985,12 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
   function rollover(state, today) {
     // Offene Aufgaben rutschen auf den nächsten Arbeitstag: an Arbeitstagen auf heute, an freien Tagen (z. B. Freitag bei
     // einer Mo–Do-Woche oder am Wochenende) auf den nächsten Arbeitstag. Nichts bleibt zurück.
-    const target = workdayFrom(today);
+    const target = availableFrom(state, today); // Urlaubstage sind blockiert: Übertrag springt auf den ersten Tag danach
     const arch = archivedIds(state);
     // Überfällig: Datum vor heute – oder eine bereits übertragene Aufgabe (origDate), die auf einem freien Tag vor dem Ziel liegt
     // (z. B. nach Änderung der Arbeitswoche); bewusst auf einen freien Tag gelegte Aufgaben bleiben dort bis zum Folgetag.
     const late = state.todos
-      .filter((t) => !t.done && !t.recurId && t.date && (t.date < today || (t.origDate && t.date < target && isWeekend(t.date))) && !isDeadline(state, t) && !arch.has(t.projectId))
+      .filter((t) => !t.done && !t.recurId && t.date && (t.date < today || (t.origDate && t.date < target && (isWeekend(t.date) || vacationOn(state, t.date)))) && !isDeadline(state, t) && !arch.has(t.projectId))
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order));
     if (!late.length) return 0;
     const existing = state.todos.filter((t) => t.date === target && !late.includes(t));
@@ -2482,7 +2560,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
   return {
     DAYS_VISIBLE, DEFAULT_ACCENT, FREQS,
     toISO, parseISO, addDays, daysBetween, todayISO, visibleDays, uid,
-    emptyState, normalize, ensureDefaults, monthStart, addMonths, monthGrid, ensureDeadlineLists, ensureFollowLists, followOf, isFollow, dayRank, doneToday, mergeMinutes, reconcileJournal, minuteSig, mailSummary, mailFeatures, mailModel, mailExample, MAIL_KINDS, touch, markChanged, revertChanges, restoreMissing, rehash, fingerprint, isPristine, merge, uploadText, hashItem, isDeadline, fristenOf, overdueFristen, daysForSpan, workdayFrom, stepWorkday, isWeekend, isoWeekday, setWorkdays, cleanWorkdays, DEFAULT_WORKDAYS, SPANS, doneTodos, openCountForProject, reorderSubtasks, weekStart, deriveCode, cleanCode, cleanSubs, subtaskProgress,
+    emptyState, normalize, ensureDefaults, monthStart, addMonths, monthGrid, ensureDeadlineLists, ensureFollowLists, followOf, isFollow, dayRank, doneToday, vacationOn, availableFrom, mergeMinutes, reconcileJournal, minuteSig, mailSummary, mailFeatures, mailModel, mailExample, MAIL_KINDS, touch, markChanged, revertChanges, restoreMissing, rehash, fingerprint, isPristine, merge, uploadText, hashItem, isDeadline, fristenOf, overdueFristen, daysForSpan, workdayFrom, stepWorkday, isWeekend, isoWeekday, setWorkdays, cleanWorkdays, DEFAULT_WORKDAYS, SPANS, doneTodos, openCountForProject, reorderSubtasks, weekStart, deriveCode, cleanCode, cleanSubs, subtaskProgress,
     todosOnDate, todosInList, listsOf, plannedForProject, nextOrder, nextOrderInList,
     rollover, orderForIndex, moveTodo, moveToList, reorderLists,
     occursOn, materialize, virtualOn, search,
@@ -3262,7 +3340,9 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
 
   const NS = 'http://www.w3.org/2000/svg';
   const ICONS = {
+    download: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    mini: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="7" rx="1"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
     sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
     sync: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
@@ -3480,7 +3560,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     openDrawers().forEach(saveDrawer);
   });
 
-  const BUILD = '2026-12-01 · Alle Mitschriften eines Projekts als Word-Datei';
+  const BUILD = '2026-12-11 · Mini-Ansicht „Heute“, Notizen passen ins Fenster';
   $('#build-info').textContent = 'Stand: ' + BUILD;
 
   // ---------- Dialog: Projekt abfragen (Aufgaben, die außerhalb eines Projekts entstehen) ----------
@@ -3603,8 +3683,63 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
   }
   window.addEventListener('resize', syncTabsHeight);
 
+  // ---------- Mini-Ansicht „Heute“ ----------
+  const isMini = () => /^#mini\b/.test(location.hash);
+  function openMini() {
+    const url = location.href.split('#')[0] + '#mini';
+    const w = window.api ? null : window.open(url, 'tagwerk-heute', 'popup,width=380,height=640');
+    if (w) { try { w.focus(); } catch (e) { /* egal */ } flush(); return; }
+    location.hash = 'mini'; // kein eigenes Fenster möglich (Handy, Popup-Sperre): dieses Fenster umschalten
+  }
+  function leaveMini() {
+    if (window.opener && !window.opener.closed) { try { window.opener.focus(); } catch (e) { /* egal */ } window.close(); return; }
+    history.replaceState(null, '', location.href.split('#')[0]);
+    render();
+  }
+  window.addEventListener('hashchange', () => render());
+  function miniView() {
+    const d = L.parseISO(today);
+    const over = L.overdueFristen(state, today);
+    const todos = L.todosOnDate(state, today);
+    const items = h('ul', { class: 'items' }, [
+      ...over.map((t) => todoItem(t, { showProject: true, overdue: true })),
+      ...todos.map((t) => todoItem(t, { showProject: true })),
+    ]);
+    for (const r of L.virtualOn(state, today, today)) items.append(virtualItem(r));
+    const vac = L.vacationOn(state, today);
+    const n = over.length + todos.filter((t) => !L.isHeading(t.text)).length;
+    const col = h('section', { class: 'day today mini-day' + (vac ? ' vacation' : ''), 'data-date': today },
+      h('header', { class: 'mini-head' },
+        h('div', {}, h('div', { class: 'col-date' }, fmtDate.format(d)), h('h2', { class: 'col-name' }, 'Heute · ' + fmtWeekday.format(d))),
+        h('span', { class: 'mini-count', title: 'Offene Aufgaben heute' }, String(n)),
+        h('button', { type: 'button', class: 'ibtn', title: 'Vollansicht', 'aria-label': 'Vollansicht', onclick: leaveMini }, '⤢')),
+      vac ? h('p', { class: 'mini-vac' }, '☀ ' + (vac.note || 'Urlaub')) : null,
+      items,
+      fillArea('mini-' + today, true, (raw) => addTodo(raw, { date: today })));
+    wireTodoDrop(col, items, (id, idx) => L.moveTodo(state, id, today, idx));
+    return col;
+  }
+  // Mehrere Fenster (Vollansicht + Mini): Änderungen des anderen Fensters übernehmen
+  window.addEventListener('storage', (e) => {
+    if (e.key !== 'tagwerk-daten' || !e.newValue) return;
+    let incoming;
+    try { incoming = L.normalize(JSON.parse(e.newValue)); } catch (err) { return; }
+    if (saveTimer) { state = L.merge(state, incoming); saveSoon(); } else state = incoming;
+    if (!document.querySelector('dialog[open]') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render();
+  });
+
   function render() {
     const app = $('#app');
+    if (isMini()) {
+      document.body.classList.add('mini');
+      applySettings();
+      app.dataset.view = 'mini';
+      app.replaceChildren(miniView());
+      document.title = 'Heute · Tagwerk';
+      return;
+    }
+    document.body.classList.remove('mini');
+    document.title = 'Tagwerk';
     const scrolls = [...app.querySelectorAll('.days, .mgrid, .lists')].map((el) => el.scrollTop);
     applySettings();
     try { const cp = curProject(); if (cp && localStorage.getItem('tagwerk-projekt') !== cp.id) localStorage.setItem('tagwerk-projekt', cp.id); } catch (e) { /* ohne Speicher */ }
@@ -3690,6 +3825,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     const left = h('div', { class: 'bar-left' },
       ibtn('search', 'Suchen (/)', openSearch),
       ibtn('mail', 'E-Mail → Aufgaben', () => openMail()),
+      ibtn('mini', 'Mini-Ansicht „Heute“ (eigenes Fenster)', openMini),
       ibtn('sliders', 'Einstellungen', openPrefs),
       ibtn('sync', 'Datensicherung', (e) => showMenu(e.currentTarget, [
         { label: 'Sicherungen / Wiederherstellung …', run: openBackups },
@@ -3796,10 +3932,12 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       ...L.todosOnDate(state, iso).map((t) => todoItem(t, { showProject: true })),
     ]);
     for (const r of L.virtualOn(state, iso, today)) items.append(virtualItem(r));
-    const col = h('section', { class: 'day' + (iso === today ? ' today' : '') + (iso < today ? ' past' : ''), 'data-date': iso },
+    const vac = L.vacationOn(state, iso);
+    const col = h('section', { class: 'day' + (iso === today ? ' today' : '') + (iso < today ? ' past' : '') + (vac ? ' vacation' : ''), 'data-date': iso },
       h('header', { class: 'col-head' },
         h('div', { class: 'col-date' }, fmtDate.format(d), kwLabel(iso, idx === 0)),
-        h('h2', { class: 'col-name' }, fmtWeekday.format(d))),
+        h('h2', { class: 'col-name' }, fmtWeekday.format(d)),
+        vac ? h('button', { type: 'button', class: 'vac-tag', title: 'Urlaub ' + fmtShortDate(vac.from) + ' – ' + fmtShortDate(vac.to) + ' (bearbeiten)', onclick: () => openVacations(vac.id) }, '☀ ' + (vac.note || 'Urlaub')) : null),
       items,
       fillArea('day-' + iso, iso >= today, (raw) => addTodo(raw, { date: iso })));
     wireTodoDrop(col, items, (id, idx) => L.moveTodo(state, id, iso, idx));
@@ -4014,10 +4152,11 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     }
     const rest = chips.length - MONTH_MAX;
     const cell = h('div', {
-      class: 'mcell' + ((d.getFullYear() * 12 + d.getMonth()) % 2 ? ' alt' : '') + (iso === today ? ' today' : '') + (iso < today ? ' past' : ''),
+      class: 'mcell' + ((d.getFullYear() * 12 + d.getMonth()) % 2 ? ' alt' : '') + (iso === today ? ' today' : '') + (iso < today ? ' past' : '') + (L.vacationOn(state, iso) ? ' vacation' : ''),
       'data-date': iso, title: 'Klicken: diesen Tag in der Woche öffnen', onclick: () => goToDay(iso),
     },
     h('span', { class: 'mnum' }, d.getDate()),
+    L.vacationOn(state, iso) ? h('span', { class: 'mvac', title: L.vacationOn(state, iso).note || 'Urlaub' }, '☀ ' + (L.vacationOn(state, iso).note || 'Urlaub')) : null,
     d.getDay() === 1 ? h('span', { class: 'mkw', title: 'Kalenderwoche ' + L.isoWeek(iso).week }, 'KW ' + L.isoWeek(iso).week) : null,
     d.getDate() === 1 ? h('span', { class: 'mmon' }, fmtMon.format(d).replace('.', '')) : null,
     h('ul', { class: 'mitems' }, chips.slice(0, MONTH_MAX)),
@@ -5288,7 +5427,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     if (!d || typeof d !== 'object' || Date.now() - (d.at || 0) > 14 * 86400000) return false;
     const cur = d.id ? state.minutes.find((x) => x.id === d.id) : null;
     if (d.id && !cur) { d.id = null; } // Mitschrift inzwischen weg: als neue anlegen
-    if (cur && cur.body === d.body && cur.title === d.title) { try { localStorage.removeItem('tagwerk-entwurf-mitschrift'); } catch (e) { /* egal */ } return false; }
+    if (cur && String(cur.body || '').replace(/\s+$/, '') === String(d.body || '').replace(/\s+$/, '') && String(cur.title || '').trim() === String(d.title || '').trim()) { try { localStorage.removeItem('tagwerk-entwurf-mitschrift'); } catch (e) { /* egal */ } return false; }
     openMinute(d.id, d);
     toast('Nicht gespeicherte Mitschrift wiederhergestellt – bitte prüfen und speichern.');
     return true;
@@ -5408,6 +5547,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     saveSoon();
   });
   $('#edit-notes').addEventListener('input', (e) => {
+    fitNotes();
     const o = editTarget();
     if (!o) return;
     if (e.target.value) o.notes = e.target.value; else delete o.notes;
@@ -5448,7 +5588,26 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     syncInterval();
     openDrawer(editDlg, side);
     $('#edit-text').select();
+    requestAnimationFrame(fitNotes);
   }
+  /** Notizfeld wächst mit dem Text, aber nur so weit, dass Löschen/Abbrechen/Speichern noch ins Fenster passen. */
+  function fitNotes() {
+    const ta = $('#edit-notes');
+    if (!editDlg.open || !ta.offsetParent) return;
+    const MIN = 96;
+    const keep = editDlg.scrollTop;
+    ta.style.height = MIN + 'px';
+    const form = ta.closest('form') || editDlg;
+    const cs = getComputedStyle(editDlg);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const rest = form.offsetHeight - MIN;                   // Höhe aller übrigen Inhalte
+    const avail = editDlg.clientHeight - pad - rest - 8;    // Platz, der für die Notizen bleibt
+    ta.style.height = 'auto';
+    const natural = ta.scrollHeight + 2;
+    ta.style.height = Math.max(MIN, Math.min(natural, avail)) + 'px';
+    editDlg.scrollTop = keep;
+  }
+  window.addEventListener('resize', () => fitNotes());
   /** Wohin die Aufgabe nach dem Speichern kommt (Hinweis unter den Feldern). */
   function editWhere() {
     const proj = $('#edit-project').value;
@@ -5460,7 +5619,7 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     $('#edit-where').textContent = !proj ? 'Ohne Projekt: erscheint im Kalender' + (date ? '' : ' (heute)') + '.'
       : frist.checked ? 'Landet in „Fristen“ des Projekts (rot im Kalender).'
       : follow.checked ? 'Landet in „Nachfassen“ des Projekts' + (date ? ' und am Tag im Kalender (unter den geplanten Aufgaben).' : ' (Datum ist optional).')
-      : date ? 'Landet in „Geplant“ des Projekts und im Kalender.' : 'Ohne Datum: landet in „Aufgaben“ des Projekts.';
+      : date ? '' : 'Ohne Datum: landet in „Aufgaben“ des Projekts.';
   }
   ['#edit-project', '#edit-frist', '#edit-follow', '#edit-date'].forEach((sel) => $(sel).addEventListener('input', editWhere));
   ['#edit-project', '#edit-frist', '#edit-follow', '#edit-date'].forEach((sel) => $(sel).addEventListener('change', editWhere));
@@ -5672,6 +5831,63 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
       return h('label', { class: 'wd' + (i >= 5 ? ' we' : '') }, cb, ' ', n);
     }));
   }
+  // ---------- Urlaub ----------
+  const fmtShortDate = (iso) => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(L.parseISO(iso));
+  function vacDays(v) { let n = 0; for (let d = v.from; d <= v.to; d = L.addDays(d, 1)) if (!L.isWeekend(d)) n++; return n; }
+  function drawVacations(focusId) {
+    const list = (state.vacations || []).slice().sort((a, b) => (a.from < b.from ? -1 : 1));
+    $('#vac-list').replaceChildren(...list.map((v) => {
+      const from = h('input', { type: 'date', value: v.from, 'aria-label': 'Von' }); from.value = v.from;
+      const to = h('input', { type: 'date', value: v.to, 'aria-label': 'Bis' }); to.value = v.to;
+      const note = h('input', { type: 'text', maxlength: '80', placeholder: 'Urlaub', 'aria-label': 'Bezeichnung' }); note.value = v.note || '';
+      const upd = () => {
+        if (!from.value || !to.value) return;
+        withUndo('Urlaub geändert.', () => {
+          v.from = from.value <= to.value ? from.value : to.value; v.to = from.value <= to.value ? to.value : from.value; v.note = note.value.trim().slice(0, 80);
+          L.rollover(state, today);
+        });
+        drawVacations();
+      };
+      from.addEventListener('change', upd); to.addEventListener('change', upd); note.addEventListener('change', upd);
+      const row = h('li', { class: 'vrow' + (v.to < today ? ' past' : '') + (v.id === focusId ? ' focus' : '') },
+        h('div', { class: 'vdates' }, from, h('span', {}, '–'), to),
+        note,
+        h('span', { class: 'vmeta' }, vacDays(v) + ' Arbeitstag' + (vacDays(v) === 1 ? '' : 'e')),
+        h('button', { type: 'button', class: 'del', title: 'Urlaub entfernen', 'aria-label': 'Urlaub entfernen', onclick: () => { withUndo('Urlaub entfernt.', () => { state.vacations = state.vacations.filter((x) => x !== v); }); drawVacations(); } }, '×'));
+      return row;
+    }));
+    $('#vac-empty').hidden = list.length > 0;
+  }
+  function addVacation() {
+    const from = $('#vac-from').value, to = $('#vac-to').value || from;
+    if (!from) { toast('Bitte ein Startdatum wählen.'); return; }
+    const v = { id: L.uid(), from: from <= to ? from : to, to: from <= to ? to : from, note: $('#vac-note').value.trim().slice(0, 80) };
+    let moved = 0;
+    withUndo('Urlaub eingetragen.', () => {
+      if (!state.vacations) state.vacations = [];
+      state.vacations.push(v);
+      // Offene, geplante Aufgaben (keine Fristen) in den Urlaubstagen auf den ersten Arbeitstag danach legen
+      const after = L.availableFrom(state, L.addDays(v.to, 1));
+      for (const t of state.todos) {
+        if (!t.done && t.date && t.date >= v.from && t.date <= v.to && t.date >= today && !L.isDeadline(state, t)) { t.date = after; t.order = L.nextOrder(state, after); moved++; }
+      }
+      L.rollover(state, today);
+    });
+    $('#vac-from').value = ''; $('#vac-to').value = ''; $('#vac-note').value = '';
+    drawVacations();
+    const fr = state.todos.filter((t) => !t.done && t.date && t.date >= v.from && t.date <= v.to && L.isDeadline(state, t)).length;
+    toast('Urlaub ' + fmtShortDate(v.from) + ' – ' + fmtShortDate(v.to) + ' eingetragen' + (moved ? ', ' + moved + ' Aufgabe' + (moved === 1 ? '' : 'n') + ' auf den ' + fmtShortDate(L.availableFrom(state, L.addDays(v.to, 1))) + ' verschoben' : '') + (fr ? '. Achtung: ' + fr + ' Frist' + (fr === 1 ? '' : 'en') + ' im Urlaub!' : '.'));
+  }
+  function openVacations(focusId) {
+    placeDrawer($('#vac-dialog'), true);
+    openDrawer($('#vac-dialog'), 'right');
+    drawVacations(focusId);
+    if (!focusId) $('#vac-from').focus();
+  }
+  $('#vac-add').addEventListener('click', addVacation);
+  $('#vac-from').addEventListener('change', () => { if (!$('#vac-to').value || $('#vac-to').value < $('#vac-from').value) $('#vac-to').value = $('#vac-from').value; });
+  $('#pref-vacations').addEventListener('click', () => { $('#prefs-dialog').close(); openVacations(); });
+
   function openPrefs() {
     placeDrawer($('#prefs-dialog'), true);
     $('#pref-mode').value = state.settings.mode;
@@ -6237,8 +6453,9 @@ dialog.drawer.left.slide-out { animation-name: drawer-out-left; }
     saveSoon();
     render();
     try { await reconcileJournal(); } catch (e) { console.error(e); }
-    if (window.TagwerkSync) window.TagwerkSync.start();
-    try { restoreMinuteDraft(); } catch (e) { console.error(e); }
+    // Die Mini-Ansicht im eigenen Fenster gleicht nicht selbst ab – das übernimmt das Hauptfenster (gemeinsamer Speicher)
+    if (window.TagwerkSync && !(isMini() && window.opener)) window.TagwerkSync.start();
+    if (!isMini()) { try { restoreMinuteDraft(); } catch (e) { console.error(e); } }
     if (loadError) toast('Die gespeicherten Daten waren nicht lesbar. Eine Kopie wurde aufgehoben; unter „Sicherungen“ lässt sich ein früherer Stand zurückholen.');
     else if (moved) toast((moved === 1 ? '1 offene Aufgabe' : moved + ' offene Aufgaben') + (L.isWeekend(today) ? ' auf den nächsten Arbeitstag verschoben.' : ' auf heute verschoben.'));
   })();
