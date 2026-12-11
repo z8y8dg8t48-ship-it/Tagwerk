@@ -1130,6 +1130,7 @@ body.mini .fab { display: none; }
         <li><b>Urlaub</b>: Einstellungen → „Urlaub eintragen“ (Von/Bis/Bezeichnung). Die Tage werden in Woche und Monat schraffiert mit ☀ markiert und sind blockiert – offene Aufgaben springen auf den ersten Arbeitstag danach. Klick auf die ☀-Marke öffnet die Liste</li>
         <li><b>Alle Mitschriften als Word</b>: Der Knopf „Word“ in der Spalte Mitschriften erzeugt eine Word-Datei mit allen Besprechungsprotokollen des Projekts – Titelseite mit Inhalt, je Mitschrift ein Abschnitt auf neuer Seite, chronologisch</li>
         <li><b>Fragen in Mitschriften</b>: Unter dem Text gibt es eine eigene Checkliste für Fragen und Klärungspunkte während der Besprechung (Enter fügt hinzu, Haken = geklärt, ⠿ zum Umsortieren). Sie wird mit der Mitschrift gespeichert und erscheint in Kopie und Word-Export</li>
+        <li><b>Mitschrift Schreiben/Lesen</b>: Eine neue Mitschrift öffnet sich am Tag ihrer Anlage immer wieder in „Schreiben“, bis du selbst auf „Lesen“ wechselst; ab dem Folgetag öffnet sie in „Lesen“. Klick neben das Mitschrift-Fenster speichert und schließt es</li>
         <li><b>Mitschriften-Journal</b>: Jede Eingabe in einer Mitschrift wird sofort dauerhaft im Gerät festgehalten (Zeile „Im Gerät gesichert …“ im Dialog). Beim Start und nach jedem Abgleich kommt zurück, was fehlt; stehen zwei Fassungen derselben Mitschrift gegeneinander, wird der fehlende Text als „andere Fassung“ angehängt statt verworfen. Verlauf und Wiederherstellung unter „Sicherungen“</li>
         <li><b>Abhaken</b>: Der Titel wird kurz handschriftlich durchgestrichen, dann wandert die Aufgabe unter „Erledigt“ (Rückgängig über die Meldung unten)</li>
         <li><b>Nachfassen</b>: Jedes Projekt hat rechts neben der ersten Liste eine Liste „Nachfassen“ für Rückmeldungen, auf die du wartest oder die du einholen willst (Aufgabe → Haken „Nachfassen“; Datum optional). Am Tag stehen die Aufgaben so: Fristen, Priorisierte, geplante Aufgaben, Nachfassen, interne Aufgaben. Beim Start ist kein Projekt aufgeklappt; ein Klick auf den Projektreiter öffnet es, ein zweiter Klick schließt es wieder</li>
@@ -1405,7 +1406,7 @@ body.mini .fab { display: none; }
     list: ['id', 'projectId', 'name', 'order', 'deadline', 'followup', 'updatedAt'],
     todo: ['id', 'text', 'date', 'listId', 'projectId', 'done', 'order', 'origDate', 'doneAt', 'recurId', 'prio', 'updatedAt', 'notes', 'subtasks'],
     recur: ['id', 'text', 'projectId', 'freq', 'interval', 'start', 'through', 'until', 'prio', 'updatedAt', 'notes', 'subtasks'],
-    minute: ['id', 'projectId', 'title', 'date', 'start', 'end', 'participants', 'body', 'questions', 'updatedAt'],
+    minute: ['id', 'projectId', 'title', 'date', 'start', 'end', 'participants', 'body', 'questions', 'created', 'updatedAt'],
     vacation: ['id', 'from', 'to', 'note', 'updatedAt'],
     learn: ['id', 'kind', 'src', 'f', 'k', 'inc', 'date', 'text', 'sug', 'pre', 'sk', 'updatedAt'],
   };
@@ -1536,6 +1537,7 @@ body.mini .fab { display: none; }
           participants: cleanPeople(m.participants),
           body: typeof m.body === 'string' ? m.body.slice(0, 200000) : '',
         };
+        if (typeof m.created === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.created)) min.created = m.created; // Tag der Anlage (Schreib-Modus bis Tagesende)
         const qs = cleanSubs(m.questions);
         if (qs.length) min.questions = qs; // Fragen/Klärungen während der Besprechung (eigene Checkliste)
         if (Number.isFinite(m.updatedAt)) min.updatedAt = m.updatedAt;
@@ -3560,7 +3562,7 @@ body.mini .fab { display: none; }
     openDrawers().forEach(saveDrawer);
   });
 
-  const BUILD = '2026-12-11 · Mini-Ansicht „Heute“, Notizen passen ins Fenster';
+  const BUILD = '2026-12-11 · Mitschrift bleibt am Anlagetag in „Schreiben“, Mini ohne Zähler';
   $('#build-info').textContent = 'Stand: ' + BUILD;
 
   // ---------- Dialog: Projekt abfragen (Aufgaben, die außerhalb eines Projekts entstehen) ----------
@@ -3692,8 +3694,17 @@ body.mini .fab { display: none; }
     location.hash = 'mini'; // kein eigenes Fenster möglich (Handy, Popup-Sperre): dieses Fenster umschalten
   }
   function leaveMini() {
+    // Hauptfenster noch offen: dorthin wechseln und das Mini-Fenster schließen
     if (window.opener && !window.opener.closed) { try { window.opener.focus(); } catch (e) { /* egal */ } window.close(); return; }
-    history.replaceState(null, '', location.href.split('#')[0]);
+    const base = location.href.split('#')[0];
+    // Eigenes Mini-Fenster (Popup): Vollansicht in einem normal großen Fenster öffnen, Mini schließen
+    if (window.name === 'tagwerk-heute') {
+      flush();
+      const w = window.open(base, 'tagwerk-haupt');
+      if (w) { try { w.focus(); } catch (e) { /* egal */ } window.close(); return; }
+      try { window.moveTo(0, 0); window.resizeTo(screen.availWidth, screen.availHeight); } catch (e) { /* nicht erlaubt */ }
+    }
+    history.replaceState(null, '', base);
     render();
   }
   window.addEventListener('hashchange', () => render());
@@ -3707,11 +3718,9 @@ body.mini .fab { display: none; }
     ]);
     for (const r of L.virtualOn(state, today, today)) items.append(virtualItem(r));
     const vac = L.vacationOn(state, today);
-    const n = over.length + todos.filter((t) => !L.isHeading(t.text)).length;
     const col = h('section', { class: 'day today mini-day' + (vac ? ' vacation' : ''), 'data-date': today },
       h('header', { class: 'mini-head' },
         h('div', {}, h('div', { class: 'col-date' }, fmtDate.format(d)), h('h2', { class: 'col-name' }, 'Heute · ' + fmtWeekday.format(d))),
-        h('span', { class: 'mini-count', title: 'Offene Aufgaben heute' }, String(n)),
         h('button', { type: 'button', class: 'ibtn', title: 'Vollansicht', 'aria-label': 'Vollansicht', onclick: leaveMini }, '⤢')),
       vac ? h('p', { class: 'mini-vac' }, '☀ ' + (vac.note || 'Urlaub')) : null,
       items,
@@ -5052,6 +5061,20 @@ body.mini .fab { display: none; }
     }
     return out;
   }
+  // Neue Mitschrift: bleibt am Tag der Anlage im Modus „Schreiben“, bis man selbst auf „Lesen“ wechselt; ab dem Folgetag „Lesen“.
+  const MODE_KEY = 'tagwerk-mitschrift-lesen';
+  const readChoices = () => { try { return JSON.parse(localStorage.getItem(MODE_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  function minWriteMode(m) {
+    if ((m.created || '') !== today) return false;
+    return readChoices()[m.id] !== today;
+  }
+  function minModeChoice(read) {
+    if (!minCtx) return;
+    const c = readChoices();
+    for (const k of Object.keys(c)) if (c[k] !== today) delete c[k]; // alte Einträge aufräumen
+    if (read) c[minCtx.id] = today; else delete c[minCtx.id];
+    try { localStorage.setItem(MODE_KEY, JSON.stringify(c)); } catch (e) { /* ohne Speicher */ }
+  }
   function minSetPreview(on) {
     minBody.hidden = on;
     q('#min-preview').hidden = !on;
@@ -5154,7 +5177,7 @@ body.mini .fab { display: none; }
     drawQuestions();
     q('#min-delete').hidden = !m;
     minDirty = false;
-    minSetPreview(!!m && !!m.body);
+    minSetPreview(!!m && !!m.body && !minWriteMode(m));
     if (draft) {
       q('#min-title').value = draft.title || '';
       q('#min-date').value = draft.date || today;
@@ -5172,8 +5195,8 @@ body.mini .fab { display: none; }
     if (!m && !draft) q('#min-title').focus();
   }
   minDlg.addEventListener('input', () => { minDirty = true; draftSoon(); });
-  q('#min-mode-edit').addEventListener('click', () => { minSetPreview(false); minBody.focus(); });
-  q('#min-mode-view').addEventListener('click', () => minSetPreview(true));
+  q('#min-mode-edit').addEventListener('click', () => { minModeChoice(false); minSetPreview(false); minBody.focus(); });
+  q('#min-mode-view').addEventListener('click', () => { minModeChoice(true); minSetPreview(true); });
   q('#min-preview').addEventListener('dblclick', () => { minSetPreview(false); minBody.focus(); });
   /** Verwerfen: Das Journal auf den gespeicherten Stand zurücksetzen, damit verworfener Text nicht beim nächsten Start zurückkommt. */
   function journalDiscard() {
@@ -5206,7 +5229,7 @@ body.mini .fab { display: none; }
     if (qs.length) data.questions = qs;
     const m = state.minutes.find((x) => x.id === minCtx.id);
     if (m) { Object.assign(m, data); if (!qs.length) delete m.questions; }
-    else state.minutes.push(Object.assign({ id: minCtx.id, projectId: minCtx.projectId }, data));
+    else state.minutes.push(Object.assign({ id: minCtx.id, projectId: minCtx.projectId, created: today }, data));
     if (window.TagwerkJournal) window.TagwerkJournal.write(Object.assign({ id: minCtx.id, projectId: minCtx.projectId }, data, { questions: qs }), Date.now(), 'gespeichert').catch(() => {});
     saveSoon();
     minDirty = false;
