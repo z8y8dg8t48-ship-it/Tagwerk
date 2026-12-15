@@ -834,6 +834,23 @@ body.mini .fab { display: none; }
 .mini-count { min-width: 26px; height: 26px; border-radius: 13px; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
 .mini-head .ibtn { font-size: 18px; }
 .mini-vac { margin: 6px 0; color: var(--accent); font-weight: 700; font-size: 13px; }
+
+/* Papierkorb: Aufgaben und Mitschriften */
+.bin { margin: 0 0 22px; }
+.bin-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.bin-head h3, .bin-sub { margin: 0; font: 400 22px/26px var(--head); text-transform: uppercase; }
+.bin-sub { margin: 8px 0 10px; }
+.bin-hint { font-size: 12px; color: var(--muted); }
+.bin-head .danger { margin-left: auto; border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 13px; }
+.bin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.bin-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.bin-kind { width: 20px; text-align: center; color: var(--muted); }
+.bin-main { flex: 1; min-width: 0; }
+.bin-text { overflow-wrap: anywhere; }
+.bin-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.bin-row button { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.bin-row button.danger { border-color: transparent; color: var(--muted); font-size: 18px; padding: 2px 8px; }
+.bin-row button.danger:hover { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -914,6 +931,7 @@ body.mini .fab { display: none; }
     <form method="dialog" id="min-form">
       <h2 id="min-heading">Neue Mitschrift</h2>
       <label>Titel<input id="min-title" type="text" maxlength="200" autocomplete="off" placeholder="z. B. Jour fixe Bauablauf"></label>
+      <label>Projekt<select id="min-project" aria-label="Projekt der Mitschrift"></select></label>
       <div class="row3">
         <label>Datum<input id="min-date" type="date" required></label>
         <label>Start<input id="min-start" type="time"></label>
@@ -1130,6 +1148,8 @@ body.mini .fab { display: none; }
         <li><b>Urlaub</b>: Einstellungen → „Urlaub eintragen“ (Von/Bis/Bezeichnung). Die Tage werden in Woche und Monat schraffiert mit ☀ markiert und sind blockiert – offene Aufgaben springen auf den ersten Arbeitstag danach. Klick auf die ☀-Marke öffnet die Liste</li>
         <li><b>Alle Mitschriften als Word</b>: Der Knopf „Word“ in der Spalte Mitschriften erzeugt eine Word-Datei mit allen Besprechungsprotokollen des Projekts – Titelseite mit Inhalt, je Mitschrift ein Abschnitt auf neuer Seite, chronologisch</li>
         <li><b>Fragen in Mitschriften</b>: Unter dem Text gibt es eine eigene Checkliste für Fragen und Klärungspunkte während der Besprechung (Enter fügt hinzu, Haken = geklärt, ⠿ zum Umsortieren). Sie wird mit der Mitschrift gespeichert und erscheint in Kopie und Word-Export</li>
+        <li><b>Papierkorb</b>: Gelöschte Aufgaben (auch aus gelöschten Listen) und Mitschriften landen 60 Tage im Papierkorb (Reiter unten rechts) und lassen sich dort mit „Wiederherstellen“ zurückholen; gelöschte Projekte ebenso</li>
+        <li><b>Mitschrift verschieben</b>: Im Mitschrift-Fenster unter dem Titel das Projekt wählen – beim Speichern wandert die Mitschrift in das gewählte Projekt</li>
         <li><b>Mitschrift Schreiben/Lesen</b>: Eine neue Mitschrift öffnet sich am Tag ihrer Anlage immer wieder in „Schreiben“, bis du selbst auf „Lesen“ wechselst; ab dem Folgetag öffnet sie in „Lesen“. Klick neben das Mitschrift-Fenster speichert und schließt es</li>
         <li><b>Mitschriften-Journal</b>: Jede Eingabe in einer Mitschrift wird sofort dauerhaft im Gerät festgehalten (Zeile „Im Gerät gesichert …“ im Dialog). Beim Start und nach jedem Abgleich kommt zurück, was fehlt; stehen zwei Fassungen derselben Mitschrift gegeneinander, wird der fehlende Text als „andere Fassung“ angehängt statt verworfen. Verlauf und Wiederherstellung unter „Sicherungen“</li>
         <li><b>Abhaken</b>: Der Titel wird kurz handschriftlich durchgestrichen, dann wandert die Aufgabe unter „Erledigt“ (Rückgängig über die Meldung unten)</li>
@@ -1228,6 +1248,7 @@ body.mini .fab { display: none; }
       todos: [],
       recurs: [],
       minutes: [], // Mitschriften von Besprechungen
+      bin: [], // Papierkorb für einzelne Aufgaben/Mitschriften: [{id, kind:'todo'|'minute', item, at}] – 60 Tage
       vacations: [], // Urlaub/Abwesenheit: [{id, from, to, note}] – Tage sind blockiert und markiert
       learn: [], // Lernbeispiele (E-Mail → Aufgaben): bestätigte Zeilen samt Korrekturen
       deleted: {}, // Löschvermerke für den Abgleich: { id: Zeitpunkt }
@@ -1349,6 +1370,36 @@ body.mini .fab { display: none; }
   /** Einen Arbeitstag vor (dir = 1) oder zurück (dir = -1). */
   function stepWorkday(iso, dir) { let d = addDays(iso, dir); while (isWeekend(d)) d = addDays(d, dir); return d; }
   const isISO = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(parseISO(v).getTime());
+  // ---------- Papierkorb für Aufgaben und Mitschriften ----------
+  /** Legt gelöschte Aufgaben/Mitschriften in den Papierkorb (Kopie samt aller Felder). */
+  function toBin(state, kind, items, now) {
+    if (!state.bin) state.bin = [];
+    for (const it of items) state.bin.push({ id: 'bin-' + it.id + '-' + now, kind, item: JSON.parse(JSON.stringify(it)), at: now });
+  }
+  /**
+   * Holt einen Papierkorb-Eintrag zurück. Fehlt das Projekt (gelöscht/archiviert) oder die Liste, landet das Element im
+   * Ersatzprojekt bzw. in der ersten Aufgabenliste. Liefert das wiederhergestellte Element oder null.
+   */
+  function restoreFromBin(state, binId, fallbackProjectId, now) {
+    const b = (state.bin || []).find((x) => x.id === binId);
+    if (!b) return null;
+    const it = JSON.parse(JSON.stringify(b.item));
+    const proj = state.projects.find((p) => p.id === it.projectId && !p.trashed);
+    if (!proj) it.projectId = fallbackProjectId || (state.projects.find((p) => !p.trashed && !p.archived) || {}).id;
+    const col = b.kind === 'todo' ? state.todos : state.minutes;
+    if (col.some((x) => x.id === it.id)) it.id = uid(); // existiert (z. B. schon wiederhergestellt): als Kopie
+    if (b.kind === 'todo' && it.listId && !state.lists.some((l) => l.id === it.listId && l.projectId === it.projectId)) {
+      const first = state.lists.filter((l) => l.projectId === it.projectId).sort((a, c) => a.order - c.order).find((l) => !l.deadline && !l.followup);
+      it.listId = it.date ? null : (first ? first.id : null);
+      if (!it.listId && !it.date) it.date = todayISO();
+    }
+    it.updatedAt = (now || Date.now()) + 1;
+    delete state.deleted[it.id];
+    col.push(it);
+    state.bin = state.bin.filter((x) => x !== b);
+    return it;
+  }
+
   // ---------- Urlaub ----------
   /** Urlaubseintrag für einen Tag (oder null). */
   function vacationOn(state, iso) {
@@ -1408,6 +1459,7 @@ body.mini .fab { display: none; }
     recur: ['id', 'text', 'projectId', 'freq', 'interval', 'start', 'through', 'until', 'prio', 'updatedAt', 'notes', 'subtasks'],
     minute: ['id', 'projectId', 'title', 'date', 'start', 'end', 'participants', 'body', 'questions', 'created', 'updatedAt'],
     vacation: ['id', 'from', 'to', 'note', 'updatedAt'],
+    bin: ['id', 'kind', 'item', 'at', 'updatedAt'],
     learn: ['id', 'kind', 'src', 'f', 'k', 'inc', 'date', 'text', 'sug', 'pre', 'sk', 'updatedAt'],
   };
   function carryExtra(src, dst, known) {
@@ -1545,6 +1597,15 @@ body.mini .fab { display: none; }
         s.minutes.push(min);
       }
     }
+    if (Array.isArray(raw.bin)) {
+      const limit = Date.now() - BIN_DAYS * 86400000;
+      for (const b of raw.bin) {
+        if (!b || typeof b.id !== 'string' || !['todo', 'minute'].includes(b.kind) || !b.item || typeof b.item.id !== 'string' || !Number.isFinite(b.at) || b.at < limit) continue;
+        const it = { id: b.id, kind: b.kind, item: b.item, at: b.at };
+        if (Number.isFinite(b.updatedAt)) it.updatedAt = b.updatedAt;
+        s.bin.push(it);
+      }
+    }
     if (Array.isArray(raw.vacations)) {
       for (const v of raw.vacations) {
         if (!v || typeof v.id !== 'string' || !isISO(v.from) || !isISO(v.to)) continue;
@@ -1584,7 +1645,8 @@ body.mini .fab { display: none; }
 
   // ---------- Abgleich zwischen Geräten ----------
   const APP = 20261107; // Stand des Programms; wandert in die Abgleich-Datei, damit veraltete Geräte sich erneuern
-  const COLS = ['projects', 'lists', 'todos', 'recurs', 'minutes', 'learn', 'vacations'];
+  const BIN_DAYS = 60;
+  const COLS = ['projects', 'lists', 'todos', 'recurs', 'minutes', 'learn', 'vacations', 'bin'];
   const TOMBSTONE_DAYS = 90;
   function stable(v) {
     if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
@@ -1675,7 +1737,7 @@ body.mini .fab { display: none; }
     const have = new Set();
     for (const col of COLS) for (const it of cur[col] || []) have.add(it.id);
     // Projekte zuerst, damit Mitschriften und Aufgaben einen Platz haben
-    for (const col of ['projects', 'lists', 'recurs', 'todos', 'minutes', 'learn', 'vacations']) {
+    for (const col of ['projects', 'lists', 'recurs', 'todos', 'minutes', 'learn', 'vacations', 'bin']) {
       out[col] = 0;
       for (const it of old[col] || []) {
         if (have.has(it.id)) continue;
@@ -1749,7 +1811,7 @@ body.mini .fab { display: none; }
   }
   /** Der Inhalt, der in die Datei im Netz geschrieben wird (ohne lokalen Sync-Stand und ohne gerätespezifische Einstellungen). */
   function uploadText(state) {
-    const o = { version: 2, app: APP, projects: state.projects, lists: state.lists, todos: state.todos, recurs: state.recurs, minutes: state.minutes, learn: state.learn || [], vacations: state.vacations || [], deleted: state.deleted };
+    const o = { version: 2, app: APP, projects: state.projects, lists: state.lists, todos: state.todos, recurs: state.recurs, minutes: state.minutes, learn: state.learn || [], vacations: state.vacations || [], bin: state.bin || [], deleted: state.deleted };
     return JSON.stringify(o);
   }
 
@@ -2562,7 +2624,7 @@ body.mini .fab { display: none; }
   return {
     DAYS_VISIBLE, DEFAULT_ACCENT, FREQS,
     toISO, parseISO, addDays, daysBetween, todayISO, visibleDays, uid,
-    emptyState, normalize, ensureDefaults, monthStart, addMonths, monthGrid, ensureDeadlineLists, ensureFollowLists, followOf, isFollow, dayRank, doneToday, vacationOn, availableFrom, mergeMinutes, reconcileJournal, minuteSig, mailSummary, mailFeatures, mailModel, mailExample, MAIL_KINDS, touch, markChanged, revertChanges, restoreMissing, rehash, fingerprint, isPristine, merge, uploadText, hashItem, isDeadline, fristenOf, overdueFristen, daysForSpan, workdayFrom, stepWorkday, isWeekend, isoWeekday, setWorkdays, cleanWorkdays, DEFAULT_WORKDAYS, SPANS, doneTodos, openCountForProject, reorderSubtasks, weekStart, deriveCode, cleanCode, cleanSubs, subtaskProgress,
+    emptyState, normalize, ensureDefaults, monthStart, addMonths, monthGrid, ensureDeadlineLists, ensureFollowLists, followOf, isFollow, dayRank, doneToday, toBin, restoreFromBin, vacationOn, availableFrom, mergeMinutes, reconcileJournal, minuteSig, mailSummary, mailFeatures, mailModel, mailExample, MAIL_KINDS, touch, markChanged, revertChanges, restoreMissing, rehash, fingerprint, isPristine, merge, uploadText, hashItem, isDeadline, fristenOf, overdueFristen, daysForSpan, workdayFrom, stepWorkday, isWeekend, isoWeekday, setWorkdays, cleanWorkdays, DEFAULT_WORKDAYS, SPANS, doneTodos, openCountForProject, reorderSubtasks, weekStart, deriveCode, cleanCode, cleanSubs, subtaskProgress,
     todosOnDate, todosInList, listsOf, plannedForProject, nextOrder, nextOrderInList,
     rollover, orderForIndex, moveTodo, moveToList, reorderLists,
     occursOn, materialize, virtualOn, search,
@@ -3562,7 +3624,7 @@ body.mini .fab { display: none; }
     openDrawers().forEach(saveDrawer);
   });
 
-  const BUILD = '2026-12-11 · Mitschrift bleibt am Anlagetag in „Schreiben“, Mini ohne Zähler';
+  const BUILD = '2026-12-15 · Mitschriften einem anderen Projekt zuordnen';
   $('#build-info').textContent = 'Stand: ' + BUILD;
 
   // ---------- Dialog: Projekt abfragen (Aufgaben, die außerhalb eines Projekts entstehen) ----------
@@ -3640,7 +3702,7 @@ body.mini .fab { display: none; }
   }
   function deleteTodo(id) {
     if (!state.todos.some((x) => x.id === id)) return;
-    withUndo('Aufgabe gelöscht.', () => { state.todos = state.todos.filter((x) => x.id !== id); });
+    withUndo('Aufgabe gelöscht – im Papierkorb.', () => { L.toBin(state, 'todo', state.todos.filter((x) => x.id === id), Date.now()); state.todos = state.todos.filter((x) => x.id !== id); });
   }
   function removeRule(id) {
     state.recurs = state.recurs.filter((r) => r.id !== id);
@@ -4405,7 +4467,8 @@ body.mini .fab { display: none; }
     if (l.followup) { toast('Die Liste „Nachfassen“ gehört zu jedem Projekt und kann nicht gelöscht werden.'); return; }
     const n = L.todosInList(state, l.id).length;
     if (n && !window.confirm('Liste „' + l.name + '“ mit ' + n + ' Aufgabe(n) löschen?')) return;
-    withUndo('Liste gelöscht.', () => {
+    withUndo('Liste gelöscht – Aufgaben im Papierkorb.', () => {
+      L.toBin(state, 'todo', state.todos.filter((t) => t.listId === l.id && !t.date && !t.done), Date.now());
       state.todos = state.todos.filter((t) => !(t.listId === l.id && !t.date));
       for (const t of state.todos) if (t.listId === l.id) t.listId = null;
       state.lists = state.lists.filter((x) => x.id !== l.id);
@@ -4877,8 +4940,8 @@ body.mini .fab { display: none; }
       h('button', { type: 'button', class: 'tabmain', title: 'Archivierte Projekte durchsuchen', onclick: () => { ui.showArchive = true; ui.showDone = false; ui.showTrash = false; ui.showOverview = false; ui.reorder = false; ui.archiveProject = null; ui.focus = 'archsearch'; if (ui.mode === 'closed') ui.mode = 'open'; render(); } },
         'Archiv ', h('span', { class: 'count' }, state.projects.filter((p) => p.archived && !p.trashed).length)));
     const trashTab = h('div', { class: 'ptab archtab trashtab', 'aria-current': ui.showTrash ? 'page' : null },
-      h('button', { type: 'button', class: 'tabmain', title: 'Gelöschte Projekte wiederherstellen', onclick: () => { ui.showTrash = true; ui.showArchive = false; ui.showDone = false; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } },
-        'Papierkorb ', h('span', { class: 'count' }, state.projects.filter((p) => p.trashed).length)));
+      h('button', { type: 'button', class: 'tabmain', title: 'Gelöschte Aufgaben, Mitschriften und Projekte wiederherstellen', onclick: () => { if (ui.showTrash && ui.mode === 'open') { ui.mode = 'closed'; render(); return; } ui.showTrash = true; ui.showArchive = false; ui.showDone = false; ui.showOverview = false; ui.reorder = false; if (ui.mode === 'closed') ui.mode = 'open'; render(); } },
+        'Papierkorb ', h('span', { class: 'count' }, state.projects.filter((p) => p.trashed).length + (state.bin || []).length)));
     return h('footer', { class: 'tabs' }, h('div', { class: 'ptabs' }, tabs), h('div', { class: 'tail' }, ovTab, doneTab, trashTab, archTab), h('div', { class: 'tabhelp' }, ibtn('help', 'Bedienung', () => $('#help-dialog').showModal())));
   }
   function moreIcon() {
@@ -4918,11 +4981,46 @@ body.mini .fab { display: none; }
       state.projects = state.projects.filter((x) => x.id !== id);
     });
   }
+  function binRestore(b) {
+    let it = null;
+    withUndo((b.kind === 'todo' ? 'Aufgabe' : 'Mitschrift') + ' wiederhergestellt.', () => { it = L.restoreFromBin(state, b.id, curProject().id, Date.now()); });
+    if (it && b.kind === 'minute' && window.TagwerkJournal) window.TagwerkJournal.write(Object.assign({}, it, { questions: it.questions || [] }), Date.now(), 'aus Papierkorb').catch(() => {});
+    if (it) {
+      const p = projectById(it.projectId);
+      toast((b.kind === 'todo' ? 'Aufgabe „' + it.text.slice(0, 40) + '“' : 'Mitschrift „' + (it.title || 'ohne Titel') + '“') + ' ist wieder da' + (p ? ' (' + p.name + (it.date && b.kind === 'todo' ? ', ' + fmtShort.format(L.parseISO(it.date)) : '') + ')' : '') + '.');
+    }
+  }
+  function binPurge(ids) {
+    withUndo(ids.length === 1 ? 'Endgültig gelöscht.' : ids.length + ' Einträge endgültig gelöscht.', () => { state.bin = (state.bin || []).filter((x) => !ids.includes(x.id)); });
+  }
+  function binSection() {
+    const items = (state.bin || []).slice().sort((a, b) => b.at - a.at);
+    if (!items.length) return null;
+    const fmtAt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return h('div', { class: 'bin' },
+      h('div', { class: 'bin-head' }, h('h3', {}, 'Gelöschte Aufgaben und Mitschriften'), h('span', { class: 'bin-hint' }, 'werden 60 Tage aufbewahrt'),
+        h('button', { type: 'button', class: 'danger', onclick: () => { if (window.confirm('Alle ' + items.length + ' Einträge endgültig löschen?')) binPurge(items.map((x) => x.id)); } }, 'Papierkorb leeren')),
+      h('ul', { class: 'bin-list' }, items.map((b) => {
+        const it = b.item;
+        const p = projectById(it.projectId);
+        const what = b.kind === 'todo' ? it.text : (it.title || 'Mitschrift ohne Titel');
+        const meta = [b.kind === 'todo' ? 'Aufgabe' : 'Mitschrift', p ? p.name + (p.trashed ? ' (Projekt gelöscht)' : '') : 'ohne Projekt',
+          b.kind === 'todo' && it.date ? 'für ' + fmtShort.format(L.parseISO(it.date)) : b.kind === 'minute' && it.date ? 'vom ' + fmtShort.format(L.parseISO(it.date)) : '',
+          'gelöscht ' + fmtAt.format(new Date(b.at))].filter(Boolean).join(' · ');
+        return h('li', { class: 'bin-row' },
+          h('span', { class: 'bin-kind', 'aria-hidden': 'true' }, b.kind === 'todo' ? '☐' : '✎'),
+          h('div', { class: 'bin-main' }, h('div', { class: 'bin-text' }, L.stripTaskMarks(String(what)).slice(0, 160)), h('div', { class: 'bin-meta' }, meta)),
+          h('button', { type: 'button', onclick: () => binRestore(b) }, 'Wiederherstellen'),
+          h('button', { type: 'button', class: 'danger', title: 'Endgültig löschen', 'aria-label': 'Endgültig löschen', onclick: () => binPurge([b.id]) }, '×'));
+      })));
+  }
   function trashArea() {
     const root = h('section', { class: 'lists archive-view', 'aria-label': 'Papierkorb' });
     const gone = state.projects.filter((p) => p.trashed);
-    if (!gone.length) { root.append(h('div', { class: 'arch-wrap' }, h('p', { class: 'arch-empty' }, 'Der Papierkorb ist leer. Gelöschte Projekte landen hier und lassen sich mit allen Listen, Aufgaben und Mitschriften zurückholen.'))); return root; }
-    root.append(h('div', { class: 'arch-wrap' }, h('div', { class: 'agrid' }, gone.map((p) => {
+    const bin = binSection();
+    if (!gone.length && !bin) { root.append(h('div', { class: 'arch-wrap' }, h('p', { class: 'arch-empty' }, 'Der Papierkorb ist leer. Gelöschte Aufgaben, Mitschriften und Projekte landen hier und lassen sich zurückholen.'))); return root; }
+    if (!gone.length) { root.append(h('div', { class: 'arch-wrap' }, bin)); return root; }
+    root.append(h('div', { class: 'arch-wrap' }, bin, gone.length && bin ? h('h3', { class: 'bin-sub' }, 'Gelöschte Projekte') : null, h('div', { class: 'agrid' }, gone.map((p) => {
       const st = projectStats(p);
       const bar = h('span', { class: 'abar' });
       bar.style.setProperty('--c', p.color);
@@ -5159,6 +5257,7 @@ body.mini .fab { display: none; }
   }
   const readPeople = () => L.cleanPeople([...peopleBox.children].map((r) => ({ name: r.querySelector('.pname').value, org: r.querySelector('.porg').value })));
   q('#min-people-add').addEventListener('click', () => addPerson(true));
+  q('#min-project').addEventListener('change', (e) => { if (!minCtx) return; minCtx.projectId = e.target.value; minDirty = true; draftSoon(); });
 
   function openMinuteIn(id, side, draft) {
     const m = id ? state.minutes.find((x) => x.id === id) : null;
@@ -5166,6 +5265,10 @@ body.mini .fab { display: none; }
     minCtx = { id: id || (draft && typeof draft.id === 'string' && draft.id) || L.uid(), fresh: !m, projectId: m ? m.projectId : (draft && projectById(draft.projectId) ? draft.projectId : curProject().id) };
     journalAt = 0;
     q('#min-heading').textContent = m ? 'Mitschrift' : 'Neue Mitschrift';
+    // Projekt wählbar: aktive Projekte (plus das bisherige, falls archiviert)
+    const projs = state.projects.filter((p) => !p.trashed && (!p.archived || p.id === minCtx.projectId)).sort((a, b) => a.order - b.order);
+    q('#min-project').replaceChildren(...projs.map((p) => h('option', { value: p.id }, p.name + (p.archived ? ' (archiviert)' : ''))));
+    q('#min-project').value = minCtx.projectId;
     const now = new Date();
     q('#min-title').value = m ? m.title : '';
     q('#min-date').value = m ? m.date : today;
@@ -5228,7 +5331,9 @@ body.mini .fab { display: none; }
     const qs = minQuestions.filter((x) => x.text.trim()).map((x) => ({ id: x.id, text: x.text.trim().slice(0, 500), done: !!x.done }));
     if (qs.length) data.questions = qs;
     const m = state.minutes.find((x) => x.id === minCtx.id);
-    if (m) { Object.assign(m, data); if (!qs.length) delete m.questions; }
+    const movedTo = m && m.projectId !== minCtx.projectId && projectById(minCtx.projectId) ? projectById(minCtx.projectId) : null;
+    if (m) { Object.assign(m, data, { projectId: minCtx.projectId }); if (!qs.length) delete m.questions; }
+    if (movedTo) setTimeout(() => toast('Mitschrift nach „' + movedTo.name + '“ verschoben.'), 0);
     else state.minutes.push(Object.assign({ id: minCtx.id, projectId: minCtx.projectId, created: today }, data));
     if (window.TagwerkJournal) window.TagwerkJournal.write(Object.assign({ id: minCtx.id, projectId: minCtx.projectId }, data, { questions: qs }), Date.now(), 'gespeichert').catch(() => {});
     saveSoon();
@@ -5242,7 +5347,7 @@ body.mini .fab { display: none; }
     minDirty = false;
     if (id && window.TagwerkJournal) window.TagwerkJournal.markDeleted(id, Date.now()).catch(() => {});
     minClose();
-    if (id) withUndo('Mitschrift gelöscht.', () => { state.minutes = state.minutes.filter((x) => x.id !== id); });
+    if (id) withUndo('Mitschrift gelöscht – im Papierkorb.', () => { L.toBin(state, 'minute', state.minutes.filter((x) => x.id === id), Date.now()); state.minutes = state.minutes.filter((x) => x.id !== id); });
   });
   q('#min-copy').addEventListener('click', async () => {
     const lines = ['# ' + (q('#min-title').value.trim() || 'Besprechung')];
