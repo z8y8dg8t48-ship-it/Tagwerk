@@ -377,7 +377,13 @@ dialog label.check-row input { width: 16px; height: 16px; accent-color: var(--ac
 .days.dense .day { padding: 0 10px 12px; }
 
 /* ---------- Abgleich ---------- */
-.syncstat { font-size: 13px; opacity: .7; cursor: pointer; margin-left: 10px; white-space: nowrap; align-self: center; }
+.syncstat { font-size: 12px; color: var(--muted); cursor: pointer; margin-left: 10px; white-space: nowrap; align-self: center; display: inline-flex; align-items: center; gap: 6px; }
+.syncstat .sdot { width: 10px; height: 10px; border-radius: 50%; background: #9a9a9a; flex: none; }
+.syncstat[data-kind="ok"] .sdot { background: #2e9e4f; }
+.syncstat[data-kind="pending"] .sdot, .syncstat[data-kind="busy"] .sdot { background: #e0a000; }
+.syncstat[data-kind="busy"] .sdot { animation: sdot-pulse 1s ease-in-out infinite; }
+@keyframes sdot-pulse { 50% { opacity: .35; } }
+.syncstat[data-kind="error"] .sdot { background: var(--frist); }
 .syncstat:empty { display: none; }
 .syncstat[data-kind="error"] { color: var(--frist); opacity: 1; }
 #sync-fields { display: grid; gap: 8px; }
@@ -851,6 +857,48 @@ body.mini .fab { display: none; }
 .bin-row button { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; white-space: nowrap; }
 .bin-row button.danger { border-color: transparent; color: var(--muted); font-size: 18px; padding: 2px 8px; }
 .bin-row button.danger:hover { color: var(--accent); }
+
+/* Art + Vorlauf */
+.kindrow { margin-bottom: 4px; }
+.days-left { font-size: 9.5px; line-height: 11px; color: var(--muted); white-space: nowrap; }
+.days-left.soon { color: var(--accent); font-weight: 700; }
+/* Mehrfachauswahl */
+.todo.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.selbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabs-h, 40px) + 16px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  background: var(--text); color: var(--bg); padding: 8px 12px; border-radius: 12px; box-shadow: 0 6px 22px rgba(0,0,0,.3); font-size: 13px; max-width: calc(100vw - 24px); }
+.selbar label { display: inline-flex; align-items: center; gap: 6px; }
+.selbar input, .selbar select { font-size: 13px; padding: 3px 6px; border-radius: 6px; border: 0; background: #fff; color: #222; }
+@media (min-width: 701px) { .selbar { flex-wrap: nowrap; white-space: nowrap; } }
+.selbar button { border: 1px solid rgba(255,255,255,.35); background: transparent; color: inherit; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.selbar button.danger { border-color: var(--accent); color: #fff; background: var(--accent); }
+.selbar .x { border: 0; font-size: 18px; padding: 0 6px; }
+body:has(.selbar) .fab { display: none; }
+/* Outlook-Termine */
+.events { list-style: none; margin: 2px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.event { display: flex; gap: 6px; align-items: baseline; font-size: 11.5px; line-height: 15px; padding: 2px 6px; border-left: 3px solid #2f6fb5; background: color-mix(in srgb, #2f6fb5 9%, transparent); border-radius: 3px; overflow: hidden; }
+.event.free { border-left-color: #9a9a9a; background: transparent; }
+.event.allday { font-weight: 700; }
+.event .etime { color: #2f6fb5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.event .esub { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event .eloc { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+/* Outlook-Mails */
+.olist { list-style: none; margin: 6px 0 10px; padding: 0; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.olist li button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 7px 10px; cursor: pointer; color: var(--text); }
+.olist li button:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.olist li button.taken { opacity: .6; }
+.olist .osub { font-weight: 600; font-size: 13px; }
+.olist .ometa { font-size: 11px; color: var(--muted); }
+.olist li.hint { padding: 8px 10px; }
+/* Fragen → Nachfassen */
+.qfollow { border: 1px solid var(--line); background: var(--bg); color: var(--accent); border-radius: 6px; padding: 0 7px; cursor: pointer; font-weight: 700; }
+.qlinked { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.qfollow-all { margin-left: 8px; border: 1px solid var(--accent); background: none; color: var(--accent); border-radius: 999px; font-size: 10.5px; padding: 1px 8px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+/* Suche mit Filtern */
+.sfilters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.sfilters select, .sfilters input { font-size: 12.5px; padding: 4px 6px; }
+.sfilters .sfdate { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+#search-count { margin: 4px 0; font-size: 12px; }
+.results .smin button span:first-child { font-style: italic; }
 </style>
 </head>
 <body>
@@ -871,10 +919,28 @@ body.mini .fab { display: none; }
         <button type="button" data-d="morgen">Morgen</button>
         <button type="button" data-d="">Kein Datum</button>
       </div>
-      <div class="checks" id="edit-checks">
-        <label class="check-row"><input id="edit-prio" type="checkbox"> Hohe Priorität</label>
-        <label class="check-row" id="edit-frist-wrap"><input id="edit-frist" type="checkbox"> Frist</label>
-        <label class="check-row" id="edit-follow-wrap"><input id="edit-follow" type="checkbox"> Nachfassen</label>
+      <div class="row2 kindrow" id="edit-checks">
+        <label>Art
+          <select id="edit-kind">
+            <option value="">Normal</option>
+            <option value="prio">Hohe Priorität</option>
+            <option value="frist">Frist</option>
+            <option value="follow">Nachfassen</option>
+          </select>
+        </label>
+        <label id="edit-prep-wrap" hidden>Vorlauf
+          <select id="edit-prep">
+            <option value="0">keine Vorbereitung</option>
+            <option value="1">1 Arbeitstag vorher</option>
+            <option value="2">2 Arbeitstage vorher</option>
+            <option value="3">3 Arbeitstage vorher</option>
+            <option value="5">5 Arbeitstage vorher</option>
+            <option value="10">10 Arbeitstage vorher</option>
+          </select>
+        </label>
+        <span hidden>
+          <input id="edit-prio" type="checkbox"><span id="edit-frist-wrap"><input id="edit-frist" type="checkbox"></span><span id="edit-follow-wrap"><input id="edit-follow" type="checkbox"></span>
+        </span>
       </div>
       <p class="hint" id="edit-where"></p>
       <fieldset class="subs">
@@ -932,6 +998,7 @@ body.mini .fab { display: none; }
       <h2 id="min-heading">Neue Mitschrift</h2>
       <label>Titel<input id="min-title" type="text" maxlength="200" autocomplete="off" placeholder="z. B. Jour fixe Bauablauf"></label>
       <label>Projekt<select id="min-project" aria-label="Projekt der Mitschrift"></select></label>
+      <label id="min-tpl-wrap" hidden>Vorlage<select id="min-template" aria-label="Vorlage für die Mitschrift"></select></label>
       <div class="row3">
         <label>Datum<input id="min-date" type="date" required></label>
         <label>Start<input id="min-start" type="time"></label>
@@ -966,7 +1033,7 @@ body.mini .fab { display: none; }
       <div id="min-preview" class="mpreview" hidden></div>
       <p class="hint minsaved" id="min-saved" aria-live="polite"></p>
       <fieldset class="subs questions">
-        <legend>Fragen <span id="minq-count"></span></legend>
+        <legend>Fragen <span id="minq-count"></span> <button type="button" id="min-q-follow" class="qfollow-all" hidden title="Alle offenen Fragen als Aufgaben in „Nachfassen“ anlegen">Offene → Nachfassen</button></legend>
         <ul id="min-questions" class="sublist"></ul>
         <input id="min-q-new" type="text" maxlength="500" autocomplete="off" placeholder="Frage / Klärungspunkt hinzufügen …" aria-label="Neue Frage">
       </fieldset>
@@ -1014,6 +1081,11 @@ body.mini .fab { display: none; }
       <fieldset>
         <legend>Akzentfarbe</legend>
         <div id="accent-colors" class="swatches"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Outlook</legend>
+        <label class="check-row"><input id="pref-cal" type="checkbox"> Outlook-Termine in den Tagesspalten anzeigen</label>
+        <p class="hint">Nur lesend. Beim ersten Einschalten fragt Microsoft einmal nach der Berechtigung „Kalender lesen“. Gilt für dieses Gerät; braucht die Verbindung mit OneDrive (unten).</p>
       </fieldset>
       <fieldset>
         <legend>Urlaub</legend>
@@ -1070,6 +1142,8 @@ body.mini .fab { display: none; }
       <h2>E-Mail → Aufgaben</h2>
       <p class="hint">E-Mail-Text einfügen: Tagwerk erkennt Zusagen, Fristen („bis zum 13.11.2026“) und Bitten an die Gegenseite und schlägt knappe Aufgaben vor; der Originalsatz wird als Notiz gespeichert. Änderungen an Text, Art und Auswahl vor dem Anlegen werden gelernt und beim nächsten Mal berücksichtigt (✦).</p>
       <label>Projekt <select id="mail-project"></select></label>
+      <div class="row2"><button type="button" id="mail-outlook">Gekennzeichnete Outlook-Mails …</button></div>
+      <ul id="mail-outlook-list" class="olist" hidden></ul>
       <label>E-Mail-Text <textarea id="mail-text" rows="7" placeholder="E-Mail hier einfügen …"></textarea></label>
       <div class="row2"><button type="button" id="mail-clear">Text leeren</button><button type="button" id="mail-ai" hidden>Mit KI zusammenfassen</button><button type="button" id="mail-copy">KI-Auftrag kopieren</button></div>
       <p class="hint" id="mail-ai-hint">Ohne Schlüssel: „KI-Auftrag kopieren“, in einen beliebigen KI-Chat (ChatGPT, Claude, Copilot …) einfügen und dessen Antwort unten einfügen. Mit eigenem Schlüssel (Einstellungen) geht das direkt.</p>
@@ -1128,7 +1202,19 @@ body.mini .fab { display: none; }
 
   <dialog id="search-dialog" class="search">
     <form method="dialog" id="search-form">
-      <input id="search-input" type="search" placeholder="Alle Aufgaben durchsuchen …" autocomplete="off" aria-label="Suche">
+      <input id="search-input" type="search" placeholder="Aufgaben und Mitschriften durchsuchen …" autocomplete="off" aria-label="Suche">
+      <div class="sfilters">
+        <select id="sf-project" aria-label="Projekt"></select>
+        <select id="sf-kind" aria-label="Art">
+          <option value="">Alle Arten</option><option value="frist">Fristen</option><option value="follow">Nachfassen</option><option value="prio">Priorität</option><option value="minute">Mitschriften</option>
+        </select>
+        <select id="sf-status" aria-label="Status">
+          <option value="open">Offen</option><option value="all">Offen + erledigt</option><option value="done">Erledigt</option>
+        </select>
+        <label class="sfdate">von <input id="sf-from" type="date"></label>
+        <label class="sfdate">bis <input id="sf-to" type="date"></label>
+      </div>
+      <p class="hint" id="search-count"></p>
       <ul id="search-results" class="results"></ul>
     </form>
   </dialog>
@@ -1148,6 +1234,12 @@ body.mini .fab { display: none; }
         <li><b>Urlaub</b>: Einstellungen → „Urlaub eintragen“ (Von/Bis/Bezeichnung). Die Tage werden in Woche und Monat schraffiert mit ☀ markiert und sind blockiert – offene Aufgaben springen auf den ersten Arbeitstag danach. Klick auf die ☀-Marke öffnet die Liste</li>
         <li><b>Alle Mitschriften als Word</b>: Der Knopf „Word“ in der Spalte Mitschriften erzeugt eine Word-Datei mit allen Besprechungsprotokollen des Projekts – Titelseite mit Inhalt, je Mitschrift ein Abschnitt auf neuer Seite, chronologisch</li>
         <li><b>Fragen in Mitschriften</b>: Unter dem Text gibt es eine eigene Checkliste für Fragen und Klärungspunkte während der Besprechung (Enter fügt hinzu, Haken = geklärt, ⠿ zum Umsortieren). Sie wird mit der Mitschrift gespeichert und erscheint in Kopie und Word-Export</li>
+        <li><b>Menü ☰</b> oben links: E-Mail → Aufgaben, Mini-Ansicht, Urlaub, Einstellungen, Sicherungen, Hell/Dunkel, Bedienung. Der Punkt rechts daneben zeigt den Abgleich: grün = alles in der Cloud, gelb = Änderungen warten/werden übertragen, grau = offline, rot = Fehler (anklicken = jetzt abgleichen)</li>
+        <li><b>Art einer Aufgabe</b>: Normal, Hohe Priorität, Frist oder Nachfassen. Bei Fristen lässt sich ein <b>Vorlauf</b> wählen – dann entsteht automatisch eine Aufgabe „Vorbereiten: …“ einige Arbeitstage vorher, die mit der Frist mitwandert. In der Liste „Fristen“ steht unter dem Datum, wie viele Tage noch bleiben</li>
+        <li><b>Mehrfachauswahl</b>: Strg-/⌘-Klick oder Shift-Klick auf Aufgaben (Shift wählt einen Bereich). Unten erscheint eine Leiste zum gemeinsamen Verschieben, Projekt-Ändern, Abhaken oder Löschen; Esc hebt die Auswahl auf</li>
+        <li><b>Suche</b> (/): mit Filtern nach Projekt, Art (Fristen, Nachfassen, Priorität, Mitschriften), Status und Zeitraum – auch ohne Suchbegriff</li>
+        <li><b>Mitschriften</b>: Vorlage „wie letzte Besprechung“ übernimmt Titel, Teilnehmer, Gliederung und offene Fragen; Teilnehmer werden beim Tippen vorgeschlagen; offene Fragen lassen sich mit → einzeln oder gesammelt nach „Nachfassen“ übernehmen</li>
+        <li><b>Outlook</b>: Termine in den Tagesspalten (Einstellungen, abschaltbar) und gekennzeichnete Mails direkt in „E-Mail → Aufgaben“ übernehmen</li>
         <li><b>Papierkorb</b>: Gelöschte Aufgaben (auch aus gelöschten Listen) und Mitschriften landen 60 Tage im Papierkorb (Reiter unten rechts) und lassen sich dort mit „Wiederherstellen“ zurückholen; gelöschte Projekte ebenso</li>
         <li><b>Mitschrift verschieben</b>: Im Mitschrift-Fenster unter dem Titel das Projekt wählen – beim Speichern wandert die Mitschrift in das gewählte Projekt</li>
         <li><b>Mitschrift Schreiben/Lesen</b>: Eine neue Mitschrift öffnet sich am Tag ihrer Anlage immer wieder in „Schreiben“, bis du selbst auf „Lesen“ wechselst; ab dem Folgetag öffnet sie in „Lesen“. Klick neben das Mitschrift-Fenster speichert und schließt es</li>
@@ -1284,6 +1376,12 @@ body.mini .fab { display: none; }
       .filter((x) => x && typeof x.text === 'string' && x.text.trim())
       .slice(0, 100)
       .map((x) => ({ id: typeof x.id === 'string' ? x.id : uid(), text: x.text.slice(0, 500), done: !!x.done }));
+  }
+  /** Fragen einer Mitschrift: wie Unteraufgaben, zusätzlich Verweis auf die daraus angelegte Nachfassen-Aufgabe. */
+  function cleanQuestions(raw) {
+    const out = cleanSubs(raw);
+    out.forEach((q, i) => { const src = raw.filter((x) => x && typeof x.text === 'string' && x.text.trim())[i]; if (src && typeof src.taskId === 'string') q.taskId = src.taskId; });
+    return out;
   }
   const cleanNotes = (n) => (typeof n === 'string' ? n.slice(0, 20000) : '');
   /** {done, total} der Unteraufgaben */
@@ -1455,7 +1553,7 @@ body.mini .fab { display: none; }
   const KNOWN = {
     project: ['id', 'name', 'code', 'color', 'updatedAt', 'order', 'internal', 'trashed', 'trashedAt', 'archived', 'archivedAt', 'status', 'statusLevel', 'statusAt'],
     list: ['id', 'projectId', 'name', 'order', 'deadline', 'followup', 'updatedAt'],
-    todo: ['id', 'text', 'date', 'listId', 'projectId', 'done', 'order', 'origDate', 'doneAt', 'recurId', 'prio', 'updatedAt', 'notes', 'subtasks'],
+    todo: ['id', 'text', 'date', 'listId', 'projectId', 'done', 'order', 'origDate', 'doneAt', 'recurId', 'prio', 'updatedAt', 'notes', 'subtasks', 'prep', 'prepFor'],
     recur: ['id', 'text', 'projectId', 'freq', 'interval', 'start', 'through', 'until', 'prio', 'updatedAt', 'notes', 'subtasks'],
     minute: ['id', 'projectId', 'title', 'date', 'start', 'end', 'participants', 'body', 'questions', 'created', 'updatedAt'],
     vacation: ['id', 'from', 'to', 'note', 'updatedAt'],
@@ -1546,6 +1644,8 @@ body.mini .fab { display: none; }
         if (typeof t.doneAt === 'string') todo.doneAt = t.doneAt;
         if (typeof t.recurId === 'string') todo.recurId = t.recurId;
         if (t.prio) todo.prio = true;
+        if (Number.isInteger(t.prep) && t.prep > 0 && t.prep <= 30) todo.prep = t.prep;   // Frist: Vorbereitung n Arbeitstage vorher
+        if (typeof t.prepFor === 'string') todo.prepFor = t.prepFor;                     // Vorbereitungsaufgabe zu dieser Frist
         if (Number.isFinite(t.updatedAt)) todo.updatedAt = t.updatedAt;
         const notes = cleanNotes(t.notes);
         if (notes) todo.notes = notes;
@@ -1590,7 +1690,7 @@ body.mini .fab { display: none; }
           body: typeof m.body === 'string' ? m.body.slice(0, 200000) : '',
         };
         if (typeof m.created === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.created)) min.created = m.created; // Tag der Anlage (Schreib-Modus bis Tagesende)
-        const qs = cleanSubs(m.questions);
+        const qs = cleanQuestions(m.questions);
         if (qs.length) min.questions = qs; // Fragen/Klärungen während der Besprechung (eigene Checkliste)
         if (Number.isFinite(m.updatedAt)) min.updatedAt = m.updatedAt;
         carryExtra(m, min, KNOWN.minute);
@@ -1863,7 +1963,7 @@ body.mini .fab { display: none; }
       const tomb = state.deleted[e.id] || 0;
       const title = normText(e.title) || 'ohne Titel';
       const fromJournal = () => ({ id: e.id, projectId: projectIds.has(e.projectId) ? e.projectId : (state.projects[0] && state.projects[0].id), title: e.title || '', date: e.date || todayISO(), start: e.start || '', end: e.end || '',
-        participants: cleanPeople(e.participants), body: String(e.body || ''), questions: cleanSubs(e.questions), updatedAt: e.at || now });
+        participants: cleanPeople(e.participants), body: String(e.body || ''), questions: cleanQuestions(e.questions), updatedAt: e.at || now });
       if (!m) {
         if (e.deleted || tomb >= (e.at || 0) || (!normText(e.body) && !normText(e.title))) continue;
         const nm = fromJournal();
@@ -2191,6 +2291,76 @@ body.mini .fab { display: none; }
         || (t.subtasks || []).some((x) => x.text.toLowerCase().includes(q))))
       .sort((a, b) => (a.done - b.done) || ((a.date || '9999') < (b.date || '9999') ? -1 : 1))
       .slice(0, 60);
+  }
+
+  /**
+   * Vorbereitungsaufgaben zu Fristen pflegen: Frist mit `prep: n` → eine Aufgabe „Vorbereiten: …“ n Arbeitstage vorher
+   * (nicht vor heute). Ändert sich die Frist, wandert die Vorbereitung mit; ist die Frist weg, erledigt oder ohne Vorlauf,
+   * verschwindet eine noch offene Vorbereitung. Liefert die Zahl der Änderungen.
+   */
+  function syncPreps(state, today, now) {
+    let n = 0;
+    const dl = deadlineListIds(state);
+    const byFor = new Map(state.todos.filter((t) => t.prepFor).map((t) => [t.prepFor, t]));
+    for (const f of state.todos) {
+      if (!(f.prep > 0) || f.done || !f.date || !f.listId || !dl.has(f.listId)) continue;
+      let d = f.date;
+      for (let i = 0; i < f.prep; i++) d = stepWorkday(d, -1);
+      if (d < today) d = today > f.date ? f.date : today;
+      const text = 'Vorbereiten: ' + f.text;
+      const notes = 'Vorbereitung für die Frist am ' + f.date.split('-').reverse().join('.') + '.';
+      const p = byFor.get(f.id);
+      if (!p) {
+        state.todos.push({ id: uid(), text, date: d, listId: null, projectId: f.projectId, done: false, order: nextOrder(state, d), prepFor: f.id, notes });
+        n++;
+      } else if (!p.done && (p.date !== d || p.text !== text || p.projectId !== f.projectId || p.notes !== notes)) {
+        // Datum nur nachführen, solange die Vorbereitung nicht von Hand verschoben/übertragen wurde
+        if (!p.origDate) p.date = d;
+        p.text = text; p.projectId = f.projectId; p.notes = notes; n++;
+      }
+    }
+    const fristen = new Map(state.todos.map((t) => [t.id, t]));
+    const before = state.todos.length;
+    state.todos = state.todos.filter((t) => {
+      if (!t.prepFor || t.done) return true;
+      const f = fristen.get(t.prepFor);
+      return !!(f && !f.done && f.prep > 0 && f.listId && dl.has(f.listId));
+    });
+    return n + (before - state.todos.length);
+  }
+
+  /**
+   * Suche mit Filtern. f = {projectId?, kind?: ''|'frist'|'follow'|'prio'|'minute', status?: 'open'|'all'|'done', from?, to?}.
+   * Liefert {todos, minutes}. Ohne Suchbegriff wird nur gefiltert (sofern ein Filter gesetzt ist).
+   */
+  function searchFiltered(state, query, f) {
+    f = f || {};
+    const q = String(query || '').trim().toLowerCase();
+    const filtered = !!(f.projectId || f.kind || (f.status && f.status !== 'open') || f.from || f.to);
+    if (!q && !filtered) return { todos: [], minutes: [] };
+    const arch = archivedIds(state);
+    const dl = deadlineListIds(state), fl = followListIds(state);
+    const has = (v) => !q || String(v || '').toLowerCase().includes(q);
+    const inRange = (d) => (!f.from || (d && d >= f.from)) && (!f.to || (d && d <= f.to));
+    const todos = f.kind === 'minute' ? [] : state.todos.filter((t) => {
+      if (arch.has(t.projectId)) return false;
+      if (f.projectId && t.projectId !== f.projectId) return false;
+      const st = f.status || 'open';
+      if (st === 'open' && t.done) return false;
+      if (st === 'done' && !t.done) return false;
+      if (f.kind === 'frist' && !(t.listId && dl.has(t.listId))) return false;
+      if (f.kind === 'follow' && !(t.listId && fl.has(t.listId))) return false;
+      if (f.kind === 'prio' && !t.prio) return false;
+      if ((f.from || f.to) && !inRange(t.date)) return false;
+      return has(t.text) || has(t.notes) || (t.subtasks || []).some((x) => has(x.text));
+    }).sort((a, b) => (a.done - b.done) || ((a.date || '9999') < (b.date || '9999') ? -1 : 1)).slice(0, 150);
+    const minutes = f.kind && f.kind !== 'minute' ? [] : state.minutes.filter((m) => {
+      if (arch.has(m.projectId)) return false;
+      if (f.projectId && m.projectId !== f.projectId) return false;
+      if ((f.from || f.to) && !inRange(m.date)) return false;
+      return has(m.title) || has(m.body) || (m.participants || []).some((x) => has(x.name) || has(x.org)) || (m.questions || []).some((x) => has(x.text));
+    }).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 60);
+    return { todos, minutes };
   }
 
   /** Suche im Archiv: archivierte Projekte (Name, Kürzel, Sachstand), ihre Aufgaben (auch erledigte) und Mitschriften. */
@@ -2624,7 +2794,7 @@ body.mini .fab { display: none; }
   return {
     DAYS_VISIBLE, DEFAULT_ACCENT, FREQS,
     toISO, parseISO, addDays, daysBetween, todayISO, visibleDays, uid,
-    emptyState, normalize, ensureDefaults, monthStart, addMonths, monthGrid, ensureDeadlineLists, ensureFollowLists, followOf, isFollow, dayRank, doneToday, toBin, restoreFromBin, vacationOn, availableFrom, mergeMinutes, reconcileJournal, minuteSig, mailSummary, mailFeatures, mailModel, mailExample, MAIL_KINDS, touch, markChanged, revertChanges, restoreMissing, rehash, fingerprint, isPristine, merge, uploadText, hashItem, isDeadline, fristenOf, overdueFristen, daysForSpan, workdayFrom, stepWorkday, isWeekend, isoWeekday, setWorkdays, cleanWorkdays, DEFAULT_WORKDAYS, SPANS, doneTodos, openCountForProject, reorderSubtasks, weekStart, deriveCode, cleanCode, cleanSubs, subtaskProgress,
+    emptyState, normalize, ensureDefaults, monthStart, addMonths, monthGrid, ensureDeadlineLists, ensureFollowLists, followOf, isFollow, dayRank, doneToday, syncPreps, searchFiltered, cleanQuestions, toBin, restoreFromBin, vacationOn, availableFrom, mergeMinutes, reconcileJournal, minuteSig, mailSummary, mailFeatures, mailModel, mailExample, MAIL_KINDS, touch, markChanged, revertChanges, restoreMissing, rehash, fingerprint, isPristine, merge, uploadText, hashItem, isDeadline, fristenOf, overdueFristen, daysForSpan, workdayFrom, stepWorkday, isWeekend, isoWeekday, setWorkdays, cleanWorkdays, DEFAULT_WORKDAYS, SPANS, doneTodos, openCountForProject, reorderSubtasks, weekStart, deriveCode, cleanCode, cleanSubs, subtaskProgress,
     todosOnDate, todosInList, listsOf, plannedForProject, nextOrder, nextOrderInList,
     rollover, orderForIndex, moveTodo, moveToList, reorderLists,
     occursOn, materialize, virtualOn, search,
@@ -3023,7 +3193,9 @@ body.mini .fab { display: none; }
   const L = window.Logic;
   const KEY = 'tagwerk-sync';
   const PKCE_KEY = 'tagwerk-pkce';
-  const SCOPES = 'offline_access User.Read Files.ReadWrite.AppFolder';
+  const BASE_SCOPES = 'offline_access User.Read Files.ReadWrite.AppFolder';
+  // Zusätzliche Berechtigungen nur, wenn eine Funktion sie braucht (Outlook-Kalender, gekennzeichnete Mails)
+  const scopes = () => [BASE_SCOPES, ...((cfg && cfg.extraScopes) || [])].join(' ');
   const FILE = 'tagwerk.json';
   const GRAPH = 'https://graph.microsoft.com/v1.0';
   const LOGIN = 'https://login.microsoftonline.com';
@@ -3047,14 +3219,26 @@ body.mini .fab { display: none; }
   const fmtTime = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
 
   // ---------- Status ----------
+  // Ampel: ok = grün (alles in der Cloud), pending/busy = gelb (Änderungen warten/werden übertragen), offline = grau, error = rot
+  const STAT_TEXT = { off: '', busy: 'gleiche ab …', pending: 'Änderungen warten', offline: 'offline', ok: '', error: '' };
+  const STAT_TITLE = {
+    ok: 'Alles in der Cloud', busy: 'Abgleich läuft', pending: 'Lokale Änderungen sind noch nicht in der Cloud',
+    offline: 'Keine Verbindung – Änderungen werden nachgeholt', error: 'Fehler beim Abgleich',
+  };
+  function paint(el) {
+    el.dataset.kind = status.kind;
+    if (!connected() && status.kind !== 'error') { el.replaceChildren(); el.title = ''; return; }
+    const kind = status.kind === 'off' ? 'pending' : status.kind;
+    const label = STAT_TEXT[kind] || status.text || '';
+    const dot = document.createElement('span');
+    dot.className = 'sdot';
+    el.dataset.kind = kind;
+    el.replaceChildren(dot, document.createTextNode(kind === 'ok' ? status.text : label || status.text));
+    el.title = (STAT_TITLE[kind] || '') + (status.text && kind !== 'ok' ? ': ' + status.text : status.text ? ' · ' + status.text : '') + ' – klicken zum Abgleichen';
+  }
   function setStatus(kind, text) {
     status = { kind, text };
-    const txt = { off: '', busy: 'gleiche ab …', ok: text, offline: 'offline', error: text }[kind] || text;
-    document.querySelectorAll('.syncstat').forEach((el) => {
-      el.dataset.kind = kind;
-      el.textContent = connected() ? (kind === 'ok' ? '● ' : kind === 'busy' ? '◌ ' : '○ ') + txt : '';
-      el.title = text || '';
-    });
+    document.querySelectorAll('.syncstat').forEach(paint);
     const info = document.getElementById('sync-info');
     if (info) info.textContent = infoText();
   }
@@ -3081,7 +3265,7 @@ body.mini .fab { display: none; }
     sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, silent: silent === true }));
     const q = new URLSearchParams({
       client_id: cfg.clientId, response_type: 'code', redirect_uri: redirectUri(), response_mode: 'query',
-      scope: SCOPES, state, code_challenge: challenge, code_challenge_method: 'S256', prompt: silent === true ? 'none' : 'select_account',
+      scope: scopes(), state, code_challenge: challenge, code_challenge_method: 'S256', prompt: silent === true ? 'none' : 'select_account',
     });
     if (silent === true && cfg.account) q.set('login_hint', cfg.account);
     location.assign(LOGIN + '/' + encodeURIComponent(cfg.tenant) + '/oauth2/v2.0/authorize?' + q);
@@ -3090,7 +3274,7 @@ body.mini .fab { display: none; }
   async function tokenRequest(params) {
     const res = await fetch(LOGIN + '/' + encodeURIComponent(cfg.tenant) + '/oauth2/v2.0/token', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(Object.assign({ client_id: cfg.clientId, scope: SCOPES }, params)),
+      body: new URLSearchParams(Object.assign({ client_id: cfg.clientId, scope: scopes() }, params)),
     });
     const data = await res.json().catch(() => ({}));
     if (params.grant_type === 'authorization_code') { cfg.authAt = Date.now(); delete cfg.silentFailed; }
@@ -3273,7 +3457,7 @@ body.mini .fab { display: none; }
   function changed() {
     if (!hosted || !configured() || !connected() || !window.TagwerkApp) return;
     const st = window.TagwerkApp.getState();
-    if (L.fingerprint(st) !== st.sync.fp) schedule(4000);
+    if (L.fingerprint(st) !== st.sync.fp) { if (status.kind === 'ok' || status.kind === 'off') setStatus('pending', ''); schedule(4000); }
   }
 
   function disconnect() {
@@ -3307,10 +3491,7 @@ body.mini .fab { display: none; }
     s.className = 'syncstat';
     s.dataset.kind = status.kind;
     s.setAttribute('role', 'status');
-    if (connected()) {
-      s.textContent = (status.kind === 'ok' ? '● ' : status.kind === 'busy' ? '◌ ' : '○ ') + ({ off: '', busy: 'gleiche ab …', ok: status.text, offline: 'offline', error: status.text }[status.kind] || '');
-      s.title = status.text || '';
-    }
+    paint(s);
     s.addEventListener('click', () => { if (status.kind === 'error' && !cfg.refresh) login(); else syncNow(); });
     return s;
   }
@@ -3329,7 +3510,30 @@ body.mini .fab { display: none; }
     if (back) window.TagwerkApp.toast('Mit OneDrive verbunden.');
   }
 
-  window.TagwerkSync = { start, changed, syncNow, login, disconnect, statusEl: el, status: () => status };
+  // ---------- Zusatzfunktionen über Microsoft Graph (Kalender, Mail) ----------
+  const hasScopes = (list) => list.every((x) => ((cfg && cfg.extraScopes) || []).includes(x));
+  /** Berechtigungen ergänzen: einmal neu anmelden (Microsoft fragt nach der Zustimmung). */
+  function addScopes(list) {
+    cfg.extraScopes = [...new Set([...(cfg.extraScopes || []), ...list])];
+    saveCfg();
+    try { window.TagwerkApp.save(); } catch (e) { /* weiter */ }
+    login();
+  }
+  function removeScopes(list) {
+    cfg.extraScopes = (cfg.extraScopes || []).filter((x) => !list.includes(x));
+    saveCfg();
+  }
+  /** GET auf Graph (relativ zu /v1.0), Ergebnis als JSON; wirft bei Fehlern mit verständlicher Meldung. */
+  async function graphGet(path, headers) {
+    if (!hosted) throw new Error('Nur in der gehosteten Web-App verfügbar.');
+    if (!configured() || !connected()) throw new Error('Nicht mit Microsoft verbunden (Einstellungen → OneDrive).');
+    const res = await graph(GRAPH + path, { headers: headers || {} });
+    if (res.status === 403) { const e = new Error('Keine Berechtigung – bitte in den Einstellungen erneut freigeben.'); e.forbidden = true; throw e; }
+    if (!res.ok) throw new Error('Microsoft Graph: ' + res.status);
+    return res.json();
+  }
+
+  window.TagwerkSync = { start, changed, syncNow, login, disconnect, statusEl: el, status: () => status, hasScopes, addScopes, removeScopes, graphGet, connected: () => hosted && configured() && connected() };
 })();
 
 </script>
@@ -3361,6 +3565,7 @@ body.mini .fab { display: none; }
   function flush() {
     clearTimeout(saveTimer);
     saveTimer = null;
+    try { L.syncPreps(state, today, Date.now()); } catch (e) { console.error(e); } // Vorbereitungsaufgaben zu Fristen
     L.touch(state, Date.now()); // Änderungszeitpunkte und Löschvermerke für den Abgleich zwischen Geräten
     const json = JSON.stringify(state);
     const done = Promise.resolve().then(() => storage.save(json)).catch((e) => {
@@ -3406,6 +3611,7 @@ body.mini .fab { display: none; }
   const ICONS = {
     download: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
     mini: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="7" rx="1"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
     sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -3624,7 +3830,7 @@ body.mini .fab { display: none; }
     openDrawers().forEach(saveDrawer);
   });
 
-  const BUILD = '2026-12-15 · Mitschriften einem anderen Projekt zuordnen';
+  const BUILD = '2026-12-16 · Menü, Abgleich-Ampel, Outlook, Fristen-Vorlauf, Mehrfachauswahl, Suche mit Filtern';
   $('#build-info').textContent = 'Stand: ' + BUILD;
 
   // ---------- Dialog: Projekt abfragen (Aufgaben, die außerhalb eines Projekts entstehen) ----------
@@ -3785,6 +3991,7 @@ body.mini .fab { display: none; }
         h('div', {}, h('div', { class: 'col-date' }, fmtDate.format(d)), h('h2', { class: 'col-name' }, 'Heute · ' + fmtWeekday.format(d))),
         h('button', { type: 'button', class: 'ibtn', title: 'Vollansicht', 'aria-label': 'Vollansicht', onclick: leaveMini }, '⤢')),
       vac ? h('p', { class: 'mini-vac' }, '☀ ' + (vac.note || 'Urlaub')) : null,
+      eventsBlock(today),
       items,
       fillArea('mini-' + today, true, (raw) => addTodo(raw, { date: today })));
     wireTodoDrop(col, items, (id, idx) => L.moveTodo(state, id, today, idx));
@@ -3807,6 +4014,8 @@ body.mini .fab { display: none; }
       app.dataset.view = 'mini';
       app.replaceChildren(miniView());
       document.title = 'Heute · Tagwerk';
+      ensureCalendar(today, today);
+      selBar();
       return;
     }
     document.body.classList.remove('mini');
@@ -3822,6 +4031,8 @@ body.mini .fab { display: none; }
     if (isMobile()) { const act = document.querySelector('.tabs [aria-current="page"]'); if (act) act.scrollIntoView({ inline: 'center', block: 'nearest' }); }
     [...app.querySelectorAll('.days, .mgrid, .lists')].forEach((el, i) => { if (scrolls[i]) el.scrollTop = scrolls[i]; });
     if (ui.mTarget) applyMonthTarget(false);
+    selBar();
+    if (ui.view !== 'month') { const ds = [...app.querySelectorAll('.day[data-date]')].map((x) => x.dataset.date).sort(); if (ds.length) ensureCalendar(ds[0], ds[ds.length - 1]); }
     if (ui.focus) {
       const el = document.querySelector('[data-focus="' + ui.focus + '"]');
       if (el) {
@@ -3893,21 +4104,20 @@ body.mini .fab { display: none; }
 
   function topBar() {
     const syncStat = window.TagwerkSync ? window.TagwerkSync.statusEl() : null;
+    // Aufgeräumte Kopfzeile: Suche, Menü, Abgleich-Ampel
     const left = h('div', { class: 'bar-left' },
       ibtn('search', 'Suchen (/)', openSearch),
-      ibtn('mail', 'E-Mail → Aufgaben', () => openMail()),
-      ibtn('mini', 'Mini-Ansicht „Heute“ (eigenes Fenster)', openMini),
-      ibtn('sliders', 'Einstellungen', openPrefs),
-      ibtn('sync', 'Datensicherung', (e) => showMenu(e.currentTarget, [
-        { label: 'Sicherungen / Wiederherstellung …', run: openBackups },
-        { label: 'Daten sichern (Download)', run: exportData },
-        { label: 'Sicherung laden …', run: () => $('#import-file').click() },
+      ibtn('menu', 'Menü', (e) => showMenu(e.currentTarget, [
+        { label: '✉  E-Mail → Aufgaben …', run: () => openMail() },
+        ...(window.api ? [] : [{ label: '▣  Mini-Ansicht „Heute“', run: openMini }]),
+        { label: '☀  Urlaub …', run: () => openVacations() },
+        { label: '⚙  Einstellungen …', run: openPrefs },
+        { label: '⟲  Sicherungen / Wiederherstellung …', run: openBackups },
+        { label: '⤓  Daten sichern (Download)', run: exportData },
+        { label: '⤒  Sicherung laden …', run: () => $('#import-file').click() },
+        { label: (isDark() ? '◐  Helles Design' : '◑  Dunkles Design'), run: () => { state.settings.mode = isDark() ? 'light' : 'dark'; saveSoon(); render(); } },
+        { label: '?  Bedienung', run: () => $('#help-dialog').showModal() },
       ])),
-      ibtn(isDark() ? 'sun' : 'moon', isDark() ? 'Helles Design' : 'Dunkles Design', () => {
-        state.settings.mode = isDark() ? 'light' : 'dark';
-        saveSoon();
-        render();
-      }),
       syncStat);
     const segBtn = (label, v) => h('button', { type: 'button', 'aria-pressed': String(ui.view === v), onclick: () => setView(v) }, label);
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, segBtn('Woche', 'week'), segBtn('Monat', 'month'));
@@ -4009,10 +4219,126 @@ body.mini .fab { display: none; }
         h('div', { class: 'col-date' }, fmtDate.format(d), kwLabel(iso, idx === 0)),
         h('h2', { class: 'col-name' }, fmtWeekday.format(d)),
         vac ? h('button', { type: 'button', class: 'vac-tag', title: 'Urlaub ' + fmtShortDate(vac.from) + ' – ' + fmtShortDate(vac.to) + ' (bearbeiten)', onclick: () => openVacations(vac.id) }, '☀ ' + (vac.note || 'Urlaub')) : null),
+      eventsBlock(iso),
       items,
       fillArea('day-' + iso, iso >= today, (raw) => addTodo(raw, { date: iso })));
     wireTodoDrop(col, items, (id, idx) => L.moveTodo(state, id, iso, idx));
     return col;
+  }
+
+  /** „noch 3 T.“ unter dem Datum einer Frist */
+  function daysLeft(iso) {
+    const n = L.daysBetween(today, iso);
+    const txt = n < 0 ? 'seit ' + -n + ' T.' : n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' T.';
+    return h('span', { class: 'days-left' + (n <= 2 ? ' soon' : ''), title: n < 0 ? 'Frist überschritten' : 'Noch ' + n + ' Tag' + (n === 1 ? '' : 'e') + ' bis zur Frist' }, txt);
+  }
+
+  // ---------- Mehrfachauswahl (Strg-/⌘-Klick, Shift-Klick für Bereiche) ----------
+  const selected = new Set();
+  let lastSel = null;
+  function toggleSelect(id, li, range) {
+    if (range && lastSel && li.parentElement) {
+      const ids = [...li.parentElement.querySelectorAll('.todo[data-id]')].map((x) => x.dataset.id);
+      const a = ids.indexOf(lastSel), b = ids.indexOf(id);
+      if (a >= 0 && b >= 0) { for (let i = Math.min(a, b); i <= Math.max(a, b); i++) selected.add(ids[i]); lastSel = id; render(); return; }
+    }
+    if (selected.has(id)) selected.delete(id); else selected.add(id);
+    lastSel = id;
+    render();
+  }
+  function clearSelection() { if (!selected.size) return; selected.clear(); lastSel = null; render(); }
+  function selBar() {
+    const old = document.getElementById('selbar');
+    for (const id of [...selected]) if (!state.todos.some((t) => t.id === id)) selected.delete(id);
+    if (!selected.size) { if (old) old.remove(); return; }
+    const items = () => state.todos.filter((t) => selected.has(t.id));
+    const date = h('input', { type: 'date', 'aria-label': 'Verschieben auf Datum', title: 'Verschieben auf …' });
+    date.addEventListener('change', () => {
+      if (!date.value) return;
+      const d = date.value;
+      withUndo(selected.size + ' Aufgabe(n) auf ' + fmtShort.format(L.parseISO(d)) + ' verschoben.', () => {
+        for (const t of items()) {
+          const l = t.listId && listById(t.listId);
+          if (!(l && (l.deadline || l.followup))) t.listId = null;
+          t.date = d; delete t.origDate; t.order = L.nextOrder(state, d);
+        }
+      });
+      clearSelection();
+    });
+    const proj = h('select', { 'aria-label': 'Projekt ändern' }, h('option', { value: '' }, 'Projekt …'),
+      ...state.projects.filter((p) => !p.archived && !p.trashed).map((p) => h('option', { value: p.id }, p.name)));
+    proj.addEventListener('change', () => {
+      const pid = proj.value;
+      if (!pid) return;
+      withUndo(selected.size + ' Aufgabe(n) nach „' + projectById(pid).name + '“ verschoben.', () => {
+        L.ensureDeadlineLists(state);
+        const pl = L.listsOf(state, pid);
+        for (const t of items()) {
+          const l = t.listId && listById(t.listId);
+          t.projectId = pid;
+          if (l && l.deadline) t.listId = (pl.find((x) => x.deadline) || {}).id || null;
+          else if (l && l.followup) t.listId = (pl.find((x) => x.followup) || {}).id || null;
+          else if (!t.date) t.listId = (pl.find((x) => !x.deadline && !x.followup) || {}).id || null;
+          else t.listId = null;
+          if (!t.date && !t.listId) t.date = today;
+        }
+      });
+      clearSelection();
+    });
+    const bar = h('div', { id: 'selbar', class: 'selbar', role: 'toolbar', 'aria-label': 'Auswahl' },
+      h('strong', {}, selected.size + ' ausgewählt'),
+      h('label', {}, 'Verschieben auf ', date),
+      proj,
+      h('button', { type: 'button', onclick: () => { withUndo(selected.size + ' Aufgabe(n) erledigt.', () => { for (const t of items()) if (!t.done) { t.done = true; t.doneAt = new Date().toISOString(); delete t.origDate; } }); clearSelection(); } }, '✓ Abhaken'),
+      h('button', { type: 'button', class: 'danger', onclick: () => { const n = selected.size; withUndo(n + ' Aufgabe(n) gelöscht – im Papierkorb.', () => { L.toBin(state, 'todo', items(), Date.now()); state.todos = state.todos.filter((t) => !selected.has(t.id)); }); clearSelection(); } }, 'Löschen'),
+      h('button', { type: 'button', class: 'x', title: 'Auswahl aufheben (Esc)', 'aria-label': 'Auswahl aufheben', onclick: clearSelection }, '×'));
+    if (old) old.replaceWith(bar); else document.body.append(bar);
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selected.size && !document.querySelector('dialog[open]')) { e.preventDefault(); clearSelection(); } });
+
+  // ---------- Outlook-Kalender (nur lesend, je Gerät ein-/ausschaltbar) ----------
+  const CAL_KEY = 'tagwerk-kalender';
+  const calOn = () => { try { return localStorage.getItem(CAL_KEY) === '1'; } catch (e) { return false; } };
+  const calCache = { from: '', to: '', at: 0, events: [], loading: false, error: '' };
+  function ensureCalendar(from, to) {
+    if (!calOn() || !window.TagwerkSync || !window.TagwerkSync.connected() || !window.TagwerkSync.hasScopes(['Calendars.Read'])) return;
+    const fresh = Date.now() - calCache.at < 10 * 60000;
+    if (calCache.loading || (fresh && calCache.from <= from && calCache.to >= to)) return;
+    calCache.loading = true;
+    const f = L.addDays(from, -7), t = L.addDays(to, 14);
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin';
+    const path = '/me/calendarView?startDateTime=' + f + 'T00:00:00&endDateTime=' + L.addDays(t, 1) + 'T00:00:00&$top=400&$orderby=start/dateTime&$select=subject,start,end,isAllDay,location,showAs,isCancelled';
+    window.TagwerkSync.graphGet(path, { Prefer: 'outlook.timezone="' + tz + '"' }).then((data) => {
+      calCache.events = (data.value || []).filter((e) => !e.isCancelled).map((e) => ({
+        subject: e.subject || '(ohne Betreff)', allDay: !!e.isAllDay, start: e.start.dateTime, end: e.end.dateTime,
+        location: e.location && e.location.displayName ? e.location.displayName : '', showAs: e.showAs,
+      }));
+      Object.assign(calCache, { from: f, to: t, at: Date.now(), error: '' });
+    }).catch((e) => { calCache.error = e.message; calCache.at = Date.now(); }).finally(() => {
+      calCache.loading = false;
+      // Neu zeichnen, sobald nichts in Bearbeitung ist (Dialog offen / Eingabe aktiv → später erneut versuchen)
+      const tryRender = (n) => {
+        if (!document.querySelector('dialog[open]') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render();
+        else if (n < 60) setTimeout(() => tryRender(n + 1), 1000);
+      };
+      tryRender(0);
+    });
+  }
+  function eventsOn(iso) {
+    if (!calOn()) return [];
+    return calCache.events.filter((e) => {
+      const s = e.start.slice(0, 10), en = e.end.slice(0, 10);
+      return e.allDay ? s <= iso && iso < en : s <= iso && iso <= en && !(en === iso && e.end.slice(11, 16) === '00:00' && s !== iso);
+    }).sort((a, b) => (b.allDay - a.allDay) || (a.start < b.start ? -1 : 1));
+  }
+  function eventsBlock(iso) {
+    const ev = eventsOn(iso);
+    if (!ev.length) return null;
+    return h('ul', { class: 'events', 'aria-label': 'Outlook-Termine' }, ev.map((e) => {
+      const time = e.allDay ? 'ganztägig' : (e.start.slice(0, 10) === iso ? e.start.slice(11, 16) : '…') + '–' + (e.end.slice(0, 10) === iso ? e.end.slice(11, 16) : '…');
+      return h('li', { class: 'event' + (e.showAs === 'free' ? ' free' : '') + (e.allDay ? ' allday' : ''), title: e.subject + (e.location ? ' · ' + e.location : '') + ' (' + time + ')' },
+        h('span', { class: 'etime' }, time), h('span', { class: 'esub' }, e.subject), e.location ? h('span', { class: 'eloc' }, e.location) : null);
+    }));
   }
 
   function virtualItem(rule) {
@@ -4157,15 +4483,18 @@ body.mini .fab { display: none; }
       meta.push(h('span', { class: 'carried', title: 'Weitergeschoben von ' + fmtShort.format(L.parseISO(t.origDate)) }, '↪'));
     }
     const parts = [
-      heading ? null : opts.datePrefix && t.date ? h('span', { class: 'lead' }, checkBox(t), h('span', { class: 'date-under', title: 'Datum' }, fmtUnder(t.date))) : checkBox(t),
+      heading ? null : opts.datePrefix && t.date ? h('span', { class: 'lead' }, checkBox(t), h('span', { class: 'date-under', title: 'Datum' }, fmtUnder(t.date)), isFrist(t) ? daysLeft(t.date) : null) : checkBox(t),
       opts.time ? h('span', { class: 'date-prefix' }, fmtTime.format(opts.time)) : null,
       withStrike(t, heading, h('span', { class: 'todo-text' }, opts.overdue ? h('span', { class: 'frist-flag', title: 'Frist abgelaufen am ' + fmtShort.format(L.parseISO(t.date)) }, 'seit ' + fmtShort.format(L.parseISO(t.date))) : null, t.prio && !heading ? h('span', { class: 'prio', title: 'Hohe Priorität' }, '!') : null, rich(heading ? L.headingText(t.text) : t.text), opts.showProject && p && !heading ? badge(p) : null)),
       meta.length ? h('span', { class: 'todo-meta' }, meta) : null,
     ];
     li.append(...parts.filter(Boolean));
 
+    if (selected.has(t.id)) li.classList.add('selected');
     li.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) { e.preventDefault(); e.stopPropagation(); toggleSelect(t.id, li, e.shiftKey); return; }
       if (e.target.closest('a, .check')) return;
+      if (selected.size) { toggleSelect(t.id, li, false); return; } // während einer Auswahl: Klick wählt mit aus
       openEdit(t.id);
     });
     li.addEventListener('keydown', (e) => {
@@ -5074,7 +5403,31 @@ body.mini .fab { display: none; }
     minDirty = true; draftSoon();
     return true;
   }
+  /** Offene Fragen als Aufgaben in die Liste „Nachfassen“ des Projekts der Mitschrift. */
+  function questionsToFollow(list) {
+    if (!minCtx) return;
+    const pid = minCtx.projectId;
+    const todo = list.filter((x) => !x.done && x.text.trim() && !(x.taskId && state.todos.some((t) => t.id === x.taskId)));
+    if (!todo.length) { toast('Keine offenen Fragen ohne Aufgabe.'); return; }
+    const title = q('#min-title').value.trim() || 'Besprechung';
+    const d = q('#min-date').value;
+    withUndo(todo.length + (todo.length === 1 ? ' Frage' : ' Fragen') + ' nach „Nachfassen“ übernommen.', () => {
+      L.ensureDeadlineLists(state);
+      const fl = L.listsOf(state, pid).find((l) => l.followup);
+      for (const x of todo) {
+        const t = { id: L.uid(), text: x.text.trim().slice(0, 500), date: null, listId: fl ? fl.id : null, projectId: pid, done: false,
+          order: fl ? L.nextOrderInList(state, fl.id) : 0, notes: 'Aus Mitschrift „' + title + '“' + (d ? ' vom ' + fmtShort.format(L.parseISO(d)) + (d.slice(0, 4) ? d.slice(0, 4) : '') : '') + '.' };
+        if (!t.listId) { t.date = today; t.order = L.nextOrder(state, today); }
+        state.todos.push(t);
+        x.taskId = t.id;
+      }
+    });
+    minDirty = true; draftSoon();
+    drawQuestions();
+  }
+  q('#min-q-follow').addEventListener('click', () => questionsToFollow(minQuestions));
   function drawQuestions(focusNew) {
+    q('#min-q-follow').hidden = !minQuestions.some((x) => !x.done && !(x.taskId && state.todos.some((t) => t.id === x.taskId)));
     q('#minq-count').textContent = minQuestions.length ? minQuestions.filter((x) => x.done).length + '/' + minQuestions.length : '';
     q('#min-questions').replaceChildren(...minQuestions.map((it) => {
       const inp = h('input', { type: 'text', class: 'sub-input' + (it.done ? ' done' : ''), maxlength: '500', 'aria-label': 'Frage' });
@@ -5087,6 +5440,9 @@ body.mini .fab { display: none; }
         h('button', { type: 'button', class: 'check small' + (it.done ? ' on' : ''), role: 'checkbox', 'aria-checked': String(it.done), 'aria-label': 'Frage geklärt',
           onclick: () => { it.done = !it.done; minDirty = true; draftSoon(); drawQuestions(); } }, icon('check')),
         inp,
+        it.taskId && state.todos.some((t) => t.id === it.taskId)
+          ? h('span', { class: 'qlinked', title: 'Steht als Aufgabe in „Nachfassen“' }, '↩ Nachfassen')
+          : it.done ? null : h('button', { type: 'button', class: 'qfollow', title: 'Als Aufgabe in „Nachfassen“ anlegen', 'aria-label': 'Als Aufgabe in Nachfassen anlegen', onclick: () => questionsToFollow([it]) }, '→'),
         h('button', { type: 'button', class: 'del', title: 'Frage entfernen', 'aria-label': 'Frage entfernen', onclick: () => { minQuestions = minQuestions.filter((x) => x !== it); minDirty = true; draftSoon(); drawQuestions(); } }, '×'));
       grip.addEventListener('mousedown', () => { li.draggable = true; });
       li.addEventListener('dragstart', (e) => { qDrag = it.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.id); li.classList.add('dragging'); });
@@ -5194,11 +5550,13 @@ body.mini .fab { display: none; }
     const org = h('input', { type: 'text', class: 'porg', maxlength: '160', placeholder: 'Firma / Gemeinde / Behörde', 'aria-label': 'Firma, Gemeinde oder Behörde', autocomplete: 'off', list: 'org-list' });
     name.value = x ? x.name : '';
     org.value = x ? x.org : '';
-    name.addEventListener('change', () => { // bekannte Person: Firma übernehmen
+    const fillOrg = () => { // bekannte Person: Firma übernehmen
       if (org.value.trim()) return;
       const known = state.minutes.flatMap((mm) => mm.participants).find((q) => q.name.toLowerCase() === name.value.trim().toLowerCase() && q.org);
       if (known) org.value = known.org;
-    });
+    };
+    name.addEventListener('change', fillOrg);
+    name.addEventListener('input', () => { if (state.minutes.some((mm) => mm.participants.some((q) => q.name === name.value))) fillOrg(); });
     const grip = h('span', { class: 'pgrip', draggable: 'true', title: 'Zum Umsortieren ziehen', 'aria-label': 'Teilnehmer verschieben' }, '⠿');
     const row = h('div', { class: 'prow' }, grip, name, org, h('button', { type: 'button', class: 'x', title: 'Teilnehmer entfernen', 'aria-label': 'Teilnehmer entfernen', onclick: () => { row.remove(); minDirty = true; } }, '×'));
     const next = (e) => {
@@ -5251,13 +5609,43 @@ body.mini .fab { display: none; }
     if (focus) r.querySelector('.pname').focus();
   }
   function fillPeople(list) {
-    $('#org-list').replaceChildren(...[...new Set(state.minutes.flatMap((mm) => mm.participants.map((q) => q.org)).filter(Boolean))].map((o) => h('option', { value: o })));
-    $('#name-list').replaceChildren(...[...new Set(state.minutes.flatMap((mm) => mm.participants.map((q) => q.name)).filter(Boolean))].map((o) => h('option', { value: o })));
+    // Vorschläge nach Häufigkeit (jüngere Mitschriften zuerst), Namen mit Firma als Zusatz
+    const freq = (arr) => { const m = new Map(); arr.forEach((v, i) => { if (v) m.set(v, (m.get(v) || 0) + 1 + 1 / (i + 2)); }); return [...m.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]); };
+    const recent = state.minutes.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    const people = recent.flatMap((mm) => mm.participants);
+    const orgOf = new Map();
+    for (const p of people) if (p.org && !orgOf.has(p.name)) orgOf.set(p.name, p.org);
+    $('#org-list').replaceChildren(...freq(people.map((p) => p.org)).map((o) => h('option', { value: o })));
+    $('#name-list').replaceChildren(...freq(people.map((p) => p.name)).map((n) => h('option', { value: n, label: orgOf.get(n) || '' })));
     peopleBox.replaceChildren(...(list.length ? list : [null]).map(personRow));
   }
   const readPeople = () => L.cleanPeople([...peopleBox.children].map((r) => ({ name: r.querySelector('.pname').value, org: r.querySelector('.porg').value })));
   q('#min-people-add').addEventListener('click', () => addPerson(true));
-  q('#min-project').addEventListener('change', (e) => { if (!minCtx) return; minCtx.projectId = e.target.value; minDirty = true; draftSoon(); });
+  q('#min-project').addEventListener('change', (e) => { if (!minCtx) return; minCtx.projectId = e.target.value; minDirty = true; draftSoon(); if (!q('#min-tpl-wrap').hidden) fillTemplates(true); });
+  // Vorlagen: „wie letzte Besprechung“ – Titel, Teilnehmer, Gliederung (Überschriften) und offene Fragen übernehmen
+  function fillTemplates(show) {
+    const wrap = q('#min-tpl-wrap');
+    const sel = q('#min-template');
+    const seen = new Set();
+    const prev = state.minutes.filter((m) => m.projectId === minCtx.projectId && m.id !== minCtx.id).sort((a, b) => (a.date + (a.start || '') < b.date + (b.start || '') ? 1 : -1))
+      .filter((m) => { const k = (m.title || '').trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+    wrap.hidden = !show || !prev.length;
+    sel.replaceChildren(h('option', { value: '' }, 'Leer'), ...prev.map((m) => h('option', { value: m.id }, 'Wie „' + (m.title || 'ohne Titel') + '“ vom ' + fmtShort.format(L.parseISO(m.date)))));
+    sel.value = '';
+  }
+  q('#min-template').addEventListener('change', (e) => {
+    const src = state.minutes.find((m) => m.id === e.target.value);
+    if (!src) return;
+    if ((minBody.value.trim() || minQuestions.length) && !window.confirm('Text und Fragen durch die Vorlage ersetzen?')) { e.target.value = ''; return; }
+    q('#min-title').value = src.title || '';
+    fillPeople(src.participants || []);
+    const heads = String(src.body || '').split('\n').filter((l) => /^#{1,3}\s/.test(l));
+    minBody.value = heads.length ? heads.join('\n\n') + '\n' : '';
+    minQuestions = (src.questions || []).filter((x) => !x.done).map((x) => ({ id: L.uid(), text: x.text, done: false }));
+    drawQuestions();
+    minDirty = true; draftSoon();
+    toast('Vorlage übernommen: Titel, Teilnehmer, ' + heads.length + ' Überschrift' + (heads.length === 1 ? '' : 'en') + ', ' + minQuestions.length + ' offene Frage' + (minQuestions.length === 1 ? '' : 'n') + '.');
+  });
 
   function openMinuteIn(id, side, draft) {
     const m = id ? state.minutes.find((x) => x.id === id) : null;
@@ -5279,6 +5667,7 @@ body.mini .fab { display: none; }
     minQuestions = m && m.questions ? m.questions.map((x) => Object.assign({}, x)) : [];
     drawQuestions();
     q('#min-delete').hidden = !m;
+    fillTemplates(!m && !draft);
     minDirty = false;
     minSetPreview(!!m && !!m.body && !minWriteMode(m));
     if (draft) {
@@ -5288,7 +5677,7 @@ body.mini .fab { display: none; }
       q('#min-end').value = draft.end || '';
       fillPeople(draft.participants || []);
       minBody.value = draft.body || '';
-      minQuestions = Array.isArray(draft.questions) ? draft.questions.filter((x) => x && typeof x.text === 'string').map((x) => ({ id: x.id || L.uid(), text: x.text, done: !!x.done })) : [];
+      minQuestions = Array.isArray(draft.questions) ? draft.questions.filter((x) => x && typeof x.text === 'string').map((x) => Object.assign({ id: x.id || L.uid(), text: x.text, done: !!x.done }, x.taskId ? { taskId: x.taskId } : {})) : [];
       drawQuestions();
       minDirty = true;
       minSetPreview(false);
@@ -5328,7 +5717,7 @@ body.mini .fab { display: none; }
     if (!date) { toast('Bitte ein Datum wählen.'); return; }
     if (start && end && end < start) { toast('Das Ende liegt vor dem Start.'); return; }
     const data = { title: q('#min-title').value.trim(), date, start, end, participants: readPeople(), body: minBody.value.replace(/\s+$/, '') };
-    const qs = minQuestions.filter((x) => x.text.trim()).map((x) => ({ id: x.id, text: x.text.trim().slice(0, 500), done: !!x.done }));
+    const qs = minQuestions.filter((x) => x.text.trim()).map((x) => Object.assign({ id: x.id, text: x.text.trim().slice(0, 500), done: !!x.done }, x.taskId ? { taskId: x.taskId } : {}));
     if (qs.length) data.questions = qs;
     const m = state.minutes.find((x) => x.id === minCtx.id);
     const movedTo = m && m.projectId !== minCtx.projectId && projectById(minCtx.projectId) ? projectById(minCtx.projectId) : null;
@@ -5710,6 +6099,8 @@ body.mini .fab { display: none; }
     $('#edit-follow').checked = !!(listId && listById(listId) && listById(listId).followup);
     $('#edit-checks').hidden = ruleOnly;
     $('#edit-where').hidden = ruleOnly;
+    $('#edit-kind').value = $('#edit-frist').checked ? 'frist' : $('#edit-follow').checked ? 'follow' : $('#edit-prio').checked ? 'prio' : '';
+    $('#edit-prep').value = String((o && o.prep) || 0);
     editWhere();
     $('#edit-freq').value = rule ? rule.freq : '';
     $('#edit-interval').value = rule ? rule.interval : 1;
@@ -5737,12 +6128,26 @@ body.mini .fab { display: none; }
   }
   window.addEventListener('resize', () => fitNotes());
   /** Wohin die Aufgabe nach dem Speichern kommt (Hinweis unter den Feldern). */
+  // Ein Feld „Art“ steuert die (versteckten) Kästchen Priorität / Frist / Nachfassen
+  $('#edit-kind').addEventListener('change', (e) => {
+    const k = e.target.value;
+    $('#edit-frist').checked = k === 'frist';
+    $('#edit-follow').checked = k === 'follow';
+    const prio = $('#edit-prio');
+    if (prio.checked !== (k === 'prio')) { prio.checked = k === 'prio'; prio.dispatchEvent(new Event('change')); }
+    if (k === 'frist' && !$('#edit-date').value) $('#edit-date').value = L.addDays(today, 7);
+    editWhere();
+  });
   function editWhere() {
     const proj = $('#edit-project').value;
     const frist = $('#edit-frist');
     const follow = $('#edit-follow');
     frist.disabled = !proj; follow.disabled = !proj;
     if (!proj) { frist.checked = false; follow.checked = false; }
+    const kindSel = $('#edit-kind');
+    [...kindSel.options].forEach((o) => { if (o.value === 'frist' || o.value === 'follow') o.disabled = !proj; });
+    if (!proj && (kindSel.value === 'frist' || kindSel.value === 'follow')) kindSel.value = '';
+    $('#edit-prep-wrap').hidden = !frist.checked;
     const date = $('#edit-date').value;
     $('#edit-where').textContent = !proj ? 'Ohne Projekt: erscheint im Kalender' + (date ? '' : ' (heute)') + '.'
       : frist.checked ? 'Landet in „Fristen“ des Projekts (rot im Kalender).'
@@ -5838,6 +6243,8 @@ body.mini .fab { display: none; }
       t.date = date;
       t.listId = newList;
       t.projectId = projId;
+      const prep = frist ? parseInt($('#edit-prep').value, 10) || 0 : 0;
+      if (prep > 0) t.prep = prep; else delete t.prep;
       // Aufgabe in einer Liste gespeichert, die Listen sind aber eingeklappt: aufklappen, damit sie sichtbar ist
       if (newList && ui.mode === 'closed') { ui.mode = 'open'; ui.projectId = projId; }
       const rule = t.recurId ? state.recurs.find((r) => r.id === t.recurId) : null;
@@ -6016,7 +6423,24 @@ body.mini .fab { display: none; }
   $('#vac-from').addEventListener('change', () => { if (!$('#vac-to').value || $('#vac-to').value < $('#vac-from').value) $('#vac-to').value = $('#vac-from').value; });
   $('#pref-vacations').addEventListener('click', () => { $('#prefs-dialog').close(); openVacations(); });
 
+  $('#pref-cal').addEventListener('change', (e) => {
+    if (e.target.checked) {
+      if (!window.TagwerkSync || !window.TagwerkSync.connected()) { e.target.checked = false; toast('Dafür erst unter Einstellungen mit Microsoft (OneDrive) verbinden.'); return; }
+      try { localStorage.setItem(CAL_KEY, '1'); } catch (err) { /* ohne Speicher */ }
+      if (!window.TagwerkSync.hasScopes(['Calendars.Read'])) {
+        if (!window.confirm('Für die Outlook-Termine fragt Microsoft einmal nach der Berechtigung „Kalender lesen“. Jetzt anmelden?')) { e.target.checked = false; try { localStorage.removeItem(CAL_KEY); } catch (err) { /* egal */ } return; }
+        window.TagwerkSync.addScopes(['Calendars.Read']);
+        return;
+      }
+      calCache.at = 0;
+      render();
+    } else {
+      try { localStorage.removeItem(CAL_KEY); } catch (err) { /* egal */ }
+      render();
+    }
+  });
   function openPrefs() {
+    $('#pref-cal').checked = calOn();
     placeDrawer($('#prefs-dialog'), true);
     $('#pref-mode').value = state.settings.mode;
     drawWorkdays();
@@ -6043,20 +6467,46 @@ body.mini .fab { display: none; }
   function openSearch() {
     $('#search-input').value = '';
     $('#search-results').replaceChildren();
+    $('#search-count').textContent = '';
+    const sp = $('#sf-project');
+    const keep = sp.value;
+    sp.replaceChildren(h('option', { value: '' }, 'Alle Projekte'), ...state.projects.filter((p) => !p.archived && !p.trashed).map((p) => h('option', { value: p.id }, p.name)));
+    sp.value = keep && projectById(keep) ? keep : '';
     $('#search-dialog').showModal();
     $('#search-input').focus();
+    runSearch();
   }
-  $('#search-input').addEventListener('input', (e) => {
-    const res = L.search(state, e.target.value);
-    $('#search-results').replaceChildren(...res.map((t) => {
-      let where = '';
-      if (t.date) where = fmtMid.format(L.parseISO(t.date));
-      else if (t.listId) { const l = listById(t.listId); const p = l && projectById(l.projectId); where = (p ? p.name + ' › ' : '') + (l ? l.name : ''); }
-      return h('li', {}, h('button', { type: 'button', onclick: () => jumpTo(t) },
-        h('span', { class: t.done ? 'done-text' : '' }, L.isHeading(t.text) ? L.headingText(t.text) : t.text),
-        h('span', { class: 'where' }, where)));
-    }));
-  });
+  function runSearch() {
+    const f = { projectId: $('#sf-project').value, kind: $('#sf-kind').value, status: $('#sf-status').value, from: $('#sf-from').value, to: $('#sf-to').value };
+    const res = L.searchFiltered(state, $('#search-input').value, f);
+    const rows = [
+      ...res.todos.map((t) => {
+        let where = '';
+        const p = projectById(t.projectId);
+        const l = t.listId && listById(t.listId);
+        if (t.date) where = fmtMid.format(L.parseISO(t.date)) + (p ? ' · ' + p.name : '') + (l && (l.deadline || l.followup) ? ' · ' + l.name : '');
+        else if (l) where = (p ? p.name + ' › ' : '') + l.name;
+        return h('li', {}, h('button', { type: 'button', onclick: () => jumpTo(t) },
+          h('span', { class: t.done ? 'done-text' : '' }, L.isHeading(t.text) ? L.headingText(t.text) : t.text),
+          h('span', { class: 'where' }, where)));
+      }),
+      ...res.minutes.map((m) => {
+        const p = projectById(m.projectId);
+        return h('li', { class: 'smin' }, h('button', { type: 'button', onclick: () => { $('#search-dialog').close(); openMinute(m.id); } },
+          h('span', {}, '✎ ' + (m.title || 'Mitschrift')),
+          h('span', { class: 'where' }, fmtMid.format(L.parseISO(m.date)) + (p ? ' · ' + p.name : ''))));
+      }),
+    ];
+    $('#search-results').replaceChildren(...rows);
+    const n = res.todos.length + res.minutes.length;
+    const any = $('#search-input').value.trim() || f.projectId || f.kind || f.status !== 'open' || f.from || f.to;
+    const parts = [];
+    if (res.todos.length) parts.push(res.todos.length + ' Aufgabe' + (res.todos.length === 1 ? '' : 'n'));
+    if (res.minutes.length) parts.push(res.minutes.length + ' Mitschrift' + (res.minutes.length === 1 ? '' : 'en'));
+    $('#search-count').textContent = any ? (n ? parts.join(', ') : 'Nichts gefunden.') : '';
+  }
+  $('#search-input').addEventListener('input', runSearch);
+  ['#sf-project', '#sf-kind', '#sf-status', '#sf-from', '#sf-to'].forEach((s) => $(s).addEventListener('change', runSearch));
   $('#search-form').addEventListener('submit', (e) => e.preventDefault());
   function jumpTo(t) {
     $('#search-dialog').close();
@@ -6389,7 +6839,50 @@ body.mini .fab { display: none; }
       btn.disabled = false; btn.textContent = 'Mit KI zusammenfassen';
     }
   }
+  // Gekennzeichnete Outlook-Mails (Microsoft Graph, Berechtigung „Mail lesen“)
+  const MAIL_DONE_KEY = 'tagwerk-mails-uebernommen';
+  const mailDone = () => { try { return JSON.parse(localStorage.getItem(MAIL_DONE_KEY) || '[]'); } catch (e) { return []; } };
+  async function showFlagged() {
+    const S = window.TagwerkSync;
+    const ul = $('#mail-outlook-list');
+    if (!S || !S.connected()) { toast('Dafür erst unter Einstellungen mit Microsoft (OneDrive) verbinden.'); return; }
+    if (!S.hasScopes(['Mail.Read'])) {
+      if (!window.confirm('Für gekennzeichnete Mails fragt Microsoft einmal nach der Berechtigung „E-Mails lesen“. Jetzt anmelden?')) return;
+      S.addScopes(['Mail.Read']);
+      return;
+    }
+    ul.hidden = false;
+    ul.replaceChildren(h('li', { class: 'hint' }, 'Lade gekennzeichnete Mails …'));
+    try {
+      const data = await S.graphGet("/me/messages?$filter=flag/flagStatus eq 'flagged'&$top=40&$select=id,subject,from,receivedDateTime,bodyPreview");
+      const list = (data.value || []).sort((a, b) => (a.receivedDateTime < b.receivedDateTime ? 1 : -1));
+      const doneIds = mailDone();
+      if (!list.length) { ul.replaceChildren(h('li', { class: 'hint' }, 'Keine gekennzeichneten Mails gefunden.')); return; }
+      const fmtD = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      ul.replaceChildren(...list.map((m) => h('li', {}, h('button', { type: 'button', class: doneIds.includes(m.id) ? 'taken' : '', onclick: () => takeMail(m) },
+        h('span', { class: 'osub' }, (doneIds.includes(m.id) ? '✓ ' : '') + (m.subject || '(ohne Betreff)')),
+        h('span', { class: 'ometa' }, ((m.from && m.from.emailAddress && (m.from.emailAddress.name || m.from.emailAddress.address)) || '') + ' · ' + fmtD.format(new Date(m.receivedDateTime)))))));
+    } catch (e) {
+      ul.replaceChildren(h('li', { class: 'hint' }, 'Fehler: ' + e.message));
+    }
+  }
+  async function takeMail(m) {
+    try {
+      const full = await window.TagwerkSync.graphGet('/me/messages/' + encodeURIComponent(m.id) + '?$select=subject,body,from', { Prefer: 'outlook.body-content-type="text"' });
+      let text = String((full.body && full.body.content) || '').replace(/\r/g, '');
+      // Ältere, zitierte Nachrichten abschneiden („Von: … Gesendet: …“ bzw. „From: … Sent: …“)
+      const cut = text.search(/\n\s*(Von|From):[^\n]*\n\s*(Gesendet|Sent|Datum|Date):/);
+      if (cut > 0) text = text.slice(0, cut);
+      $('#mail-text').value = text.trim();
+      $('#mail-outlook-list').hidden = true;
+      const ids = mailDone(); if (!ids.includes(m.id)) ids.push(m.id);
+      try { localStorage.setItem(MAIL_DONE_KEY, JSON.stringify(ids.slice(-300))); } catch (e) { /* egal */ }
+      analyseMail();
+      toast('Mail „' + (m.subject || '') + '“ übernommen – Projekt wählen und Vorschläge prüfen.');
+    } catch (e) { toast('Mail konnte nicht geladen werden: ' + e.message); }
+  }
   (function setupMail() {
+    $('#mail-outlook').addEventListener('click', showFlagged);
     let tm = null;
     const ta = $('#mail-text');
     ta.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(analyseMail, 350); });
