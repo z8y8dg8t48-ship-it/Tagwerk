@@ -1,0 +1,10 @@
+{
+  "name": "tagwerk",
+  "version": "2.0.0",
+  "description": "Tagwerk – Wochenplaner (Web/PWA)",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/logic.test.js test/more.test.js",
+    "build:web": "node build-browser.js"
+  }
+}
